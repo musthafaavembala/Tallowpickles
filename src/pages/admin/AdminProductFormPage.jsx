@@ -1,0 +1,558 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import {
+  Upload,
+  X,
+  Plus,
+  Save,
+  ArrowLeft,
+  ImagePlus,
+  Star,
+} from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
+import { useCart } from '../../context/CartContext';
+import { uploadMultipleProductImages } from '../../services/storageService';
+import { slugify } from '../../utils/formatters';
+
+const DEFAULT_WEIGHTS = [
+  { weight: '100g', price: 249, compareAtPrice: 299, stock: 25 },
+  { weight: '250g', price: 549, compareAtPrice: 649, stock: 20 },
+  { weight: '500g', price: 999, compareAtPrice: 1199, stock: 12 },
+];
+
+export default function AdminProductFormPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const isEditing = Boolean(id);
+
+  const { products, categories, addProduct, updateProduct } = useStore();
+  const { addToast } = useCart();
+
+  const existing = isEditing ? products.find((p) => p.id === id) : null;
+
+  const [name, setName] = useState('');
+  const [category, setCategory] = useState('Beef Pickle');
+  const [shortDescription, setShortDescription] = useState('');
+  const [description, setDescription] = useState('');
+  const [ingredientsText, setIngredientsText] = useState('');
+  const [spiceLevel, setSpiceLevel] = useState('Medium');
+  const [shelfLife, setShelfLife] = useState('6 Months');
+  const [weights, setWeights] = useState(DEFAULT_WEIGHTS);
+  const [images, setImages] = useState([]);
+  const [available, setAvailable] = useState(true);
+  const [published, setPublished] = useState(true);
+  const [featured, setFeatured] = useState(false);
+  const [bestSeller, setBestSeller] = useState(false);
+
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (existing) {
+      setName(existing.name || '');
+      setCategory(existing.category || 'Beef Pickle');
+      setShortDescription(existing.shortDescription || '');
+      setDescription(existing.description || '');
+      setIngredientsText(
+        Array.isArray(existing.ingredients)
+          ? existing.ingredients.join(', ')
+          : existing.ingredients || ''
+      );
+      setSpiceLevel(existing.spiceLevel || 'Medium');
+      setShelfLife(existing.shelfLife || '6 Months');
+      setWeights(existing.weights?.length ? existing.weights : DEFAULT_WEIGHTS);
+      setImages(existing.images || []);
+      setAvailable(existing.available ?? true);
+      setPublished(existing.published ?? true);
+      setFeatured(existing.featured ?? false);
+      setBestSeller(existing.bestSeller ?? false);
+    }
+  }, [existing]);
+
+  const handleFileUpload = async (e) => {
+    const files = e.target.files;
+    if (!files?.length) return;
+    setUploadingImages(true);
+    setError('');
+    try {
+      const uploadedUrls = await uploadMultipleProductImages(files, 'products');
+      setImages((prev) => [...prev, ...uploadedUrls]);
+      addToast(`${uploadedUrls.length} image(s) added`);
+    } catch (err) {
+      setError(err.message || 'Image upload failed.');
+    } finally {
+      setUploadingImages(false);
+      e.target.value = '';
+    }
+  };
+
+  const removeImage = (idx) => {
+    setImages((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const makePrimaryImage = (idx) => {
+    if (idx === 0) return;
+    setImages((prev) => {
+      const copy = [...prev];
+      const [chosen] = copy.splice(idx, 1);
+      return [chosen, ...copy];
+    });
+  };
+
+  const updateWeightField = (idx, field, value) => {
+    setWeights((prev) =>
+      prev.map((w, i) =>
+        i === idx
+          ? {
+              ...w,
+              [field]: field === 'weight' ? value : Number(value) || 0,
+            }
+          : w
+      )
+    );
+  };
+
+  const addWeightRow = () => {
+    setWeights((prev) => [...prev, { weight: '1kg', price: 1799, compareAtPrice: 1999, stock: 5 }]);
+  };
+
+  const removeWeightRow = (idx) => {
+    if (weights.length <= 1) return;
+    setWeights((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!name.trim()) {
+      setError('Product name is required.');
+      return;
+    }
+    if (images.length === 0) {
+      setError('Please upload at least one product image from your phone or computer.');
+      return;
+    }
+
+    const ingredients = ingredientsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const payload = {
+      name: name.trim(),
+      slug: slugify(name),
+      category,
+      shortDescription: shortDescription.trim(),
+      description: description.trim(),
+      ingredients,
+      spiceLevel,
+      shelfLife: shelfLife.trim() || '6 Months',
+      weights,
+      images,
+      available,
+      published,
+      featured,
+      bestSeller,
+    };
+
+    setSaving(true);
+    try {
+      if (isEditing) {
+        await updateProduct(id, payload);
+      } else {
+        await addProduct(payload);
+      }
+      navigate('/admin/products');
+    } catch (err) {
+      setError(err.message || 'Could not save product.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <Link
+            to="/admin/products"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B2314] hover:text-[#A67C24] mb-1"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Products
+          </Link>
+          <h1 className="font-display text-3xl font-bold text-[#1E1C1A]">
+            {isEditing ? 'Edit Product' : 'Add New Pickle Product'}
+          </h1>
+        </div>
+      </div>
+
+      {error && (
+        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-800 font-medium">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Basic Info */}
+        <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4">
+          <h2 className="font-display text-xl font-bold text-[#3B2314]">
+            1. Product Identity &amp; Story
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                Product Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g., Malabar Heritage Beef Pickle"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                Category *
+              </label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+              Short Tagline / Card Summary *
+            </label>
+            <input
+              type="text"
+              required
+              value={shortDescription}
+              onChange={(e) => setShortDescription(e.target.value)}
+              placeholder="Slow-simmered tenderloin cubes in Malabar black pepper & gingelly oil."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+              Full Product Description *
+            </label>
+            <textarea
+              rows={4}
+              required
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe the cooking method, flavour notes, and pairing suggestions..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+              Ingredients (comma-separated) *
+            </label>
+            <input
+              type="text"
+              required
+              value={ingredientsText}
+              onChange={(e) => setIngredientsText(e.target.value)}
+              placeholder="Lean Beef, Cold-Pressed Gingelly Oil, Tellicherry Black Pepper, Garlic, Curry Leaves"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                Spice Level
+              </label>
+              <select
+                value={spiceLevel}
+                onChange={(e) => setSpiceLevel(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+              >
+                <option value="Mild">Mild</option>
+                <option value="Medium">Medium</option>
+                <option value="Spicy">Spicy</option>
+                <option value="Extra Spicy">Extra Spicy</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                Shelf Life
+              </label>
+              <input
+                type="text"
+                value={shelfLife}
+                onChange={(e) => setShelfLife(e.target.value)}
+                placeholder="6 Months"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Multi-Image Upload */}
+        <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-display text-xl font-bold text-[#3B2314]">
+                2. Product Photography (Multiple Images)
+              </h2>
+              <p className="text-xs text-[#4A443F]">
+                Upload jar photos directly from your phone camera/gallery or computer (PNG/JPG/WebP, max 5MB each).
+              </p>
+            </div>
+          </div>
+
+          <label className="flex flex-col items-center justify-center border-2 border-dashed border-[#C89B3C]/60 rounded-2xl p-6 sm:p-8 bg-[#FAF6F0] hover:bg-[#F3ECE1] transition-colors cursor-pointer text-center">
+            <ImagePlus className="w-8 h-8 text-[#C89B3C] mb-2" />
+            <span className="text-sm font-bold text-[#3B2314]">
+              {uploadingImages ? 'Uploading Images...' : 'Tap or Click to Upload Product Photos'}
+            </span>
+            <span className="text-xs text-[#4A443F] mt-1">
+              Supports multiple image selection from mobile or desktop
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFileUpload}
+              disabled={uploadingImages}
+              className="hidden"
+            />
+          </label>
+
+          {images.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              {images.map((img, idx) => (
+                <div
+                  key={`${img}-${idx}`}
+                  className="relative group rounded-xl overflow-hidden border border-[#E7DEC9] aspect-square bg-[#FAF6F0]"
+                >
+                  <img
+                    src={img}
+                    alt={`Product upload ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                  {idx === 0 ? (
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#3B2314] text-[#DFBA66] text-[10px] font-bold inline-flex items-center gap-1">
+                      <Star className="w-3 h-3 fill-current" /> Primary
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => makePrimaryImage(idx)}
+                      className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-[#3B2314] text-[10px] font-bold hover:bg-[#DFBA66] cursor-pointer"
+                    >
+                      Set Primary
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeImage(idx)}
+                    aria-label="Remove image"
+                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-rose-700 text-white flex items-center justify-center opacity-90 hover:opacity-100 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Weights, Pricing & Stock */}
+        <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-display text-xl font-bold text-[#3B2314]">
+                3. Pack Weights, Pricing &amp; Stock
+              </h2>
+              <p className="text-xs text-[#4A443F]">
+                Configure 100g, 250g, 500g variants with individual prices and inventory counts.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={addWeightRow}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FAF6F0] border border-[#E0D4BE] text-xs font-bold text-[#3B2314] cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Variant
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {weights.map((w, idx) => (
+              <div
+                key={idx}
+                className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3.5 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] items-end"
+              >
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#3B2314] mb-1">
+                    Weight
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={w.weight}
+                    onChange={(e) => updateWeightField(idx, 'weight', e.target.value)}
+                    placeholder="250g"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E0D4BE] bg-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#3B2314] mb-1">
+                    Selling Price (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={w.price}
+                    onChange={(e) => updateWeightField(idx, 'price', e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-[#E0D4BE] bg-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#3B2314] mb-1">
+                    MRP / Compare (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={w.compareAtPrice || ''}
+                    onChange={(e) => updateWeightField(idx, 'compareAtPrice', e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-[#E0D4BE] bg-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#3B2314] mb-1">
+                    Stock Qty
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    value={w.stock}
+                    onChange={(e) => updateWeightField(idx, 'stock', e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-[#E0D4BE] bg-white text-sm"
+                  />
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => removeWeightRow(idx)}
+                    disabled={weights.length <= 1}
+                    className="px-3 py-2 rounded-lg text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-40 cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Availability & Publishing */}
+        <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4">
+          <h2 className="font-display text-xl font-bold text-[#3B2314]">
+            4. Visibility &amp; Merchandising
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={published}
+                onChange={(e) => setPublished(e.target.checked)}
+                className="w-4 h-4 accent-[#3B2314]"
+              />
+              <div>
+                <p className="font-bold text-[#1E1C1A]">Publish on Storefront</p>
+                <p className="text-xs text-[#4A443F]">
+                  Visible to customers immediately upon save
+                </p>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={available}
+                onChange={(e) => setAvailable(e.target.checked)}
+                className="w-4 h-4 accent-[#3B2314]"
+              />
+              <div>
+                <p className="font-bold text-[#1E1C1A]">Available for Purchase</p>
+                <p className="text-xs text-[#4A443F]">
+                  Uncheck to temporarily mark as unavailable
+                </p>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={featured}
+                onChange={(e) => setFeatured(e.target.checked)}
+                className="w-4 h-4 accent-[#3B2314]"
+              />
+              <div>
+                <p className="font-bold text-[#1E1C1A]">Featured Product</p>
+                <p className="text-xs text-[#4A443F]">Show in Homepage Featured section</p>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={bestSeller}
+                onChange={(e) => setBestSeller(e.target.checked)}
+                className="w-4 h-4 accent-[#3B2314]"
+              />
+              <div>
+                <p className="font-bold text-[#1E1C1A]">Best Seller Badge</p>
+                <p className="text-xs text-[#4A443F]">Highlight in Best Sellers section</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-3">
+          <Link
+            to="/admin/products"
+            className="px-5 py-3 rounded-xl border border-[#E0D4BE] bg-white text-sm font-semibold text-[#3B2314]"
+          >
+            Cancel
+          </Link>
+          <button
+            type="submit"
+            disabled={saving || uploadingImages}
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-sm font-bold hover:bg-[#5A3823] disabled:opacity-60 cursor-pointer"
+          >
+            {saving ? <Upload className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            <span>
+              {saving ? 'Saving...' : isEditing ? 'Update Product' : 'Save & Publish Product'}
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
