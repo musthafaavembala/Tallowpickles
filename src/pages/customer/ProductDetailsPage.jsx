@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import {
   Heart,
   ShoppingBag,
-  Star,
   Flame,
   Clock,
   ShieldCheck,
@@ -20,6 +19,7 @@ import OptimizedImage from '../../components/common/OptimizedImage';
 import ProductCard from '../../components/common/ProductCard';
 import EmptyState from '../../components/common/EmptyState';
 import { formatCurrency } from '../../utils/formatters';
+import { getPrimaryProductImage } from '../../utils/productImages';
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
@@ -29,12 +29,10 @@ export default function ProductDetailsPage() {
 
   const product = publishedProducts.find((p) => p.slug === id || p.id === id);
 
-  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedWeightIdx, setSelectedWeightIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
-    setSelectedImageIdx(0);
     setSelectedWeightIdx(0);
     setQuantity(1);
   }, [id]);
@@ -53,7 +51,7 @@ export default function ProductDetailsPage() {
     );
   }
 
-  const images = product.images?.length ? product.images : ['/samples/hero-pickles.jpg'];
+  const productImage = getPrimaryProductImage(product);
   const weights = product.weights?.length
     ? product.weights
     : [{ weight: '250g', price: 499, stock: 10 }];
@@ -84,54 +82,26 @@ export default function ProductDetailsPage() {
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-        {/* Left: Image Gallery */}
+        {/* Left: Product Image */}
         <div className="lg:col-span-6 space-y-4">
           <div className="aspect-square rounded-3xl overflow-hidden bg-white border border-[#E7DEC9] shadow-sm">
             <OptimizedImage
-              src={images[selectedImageIdx]}
-              alt={`${product.name} view ${selectedImageIdx + 1}`}
+              src={productImage}
+              alt={product.name}
               loading="eager"
+              fit="contain"
               containerClassName="w-full h-full"
+              className="p-4 sm:p-6"
             />
           </div>
-
-          {images.length > 1 && (
-            <div className="flex gap-3 overflow-x-auto pb-1">
-              {images.map((img, idx) => (
-                <button
-                  key={`${img}-${idx}`}
-                  type="button"
-                  onClick={() => setSelectedImageIdx(idx)}
-                  className={`w-20 h-20 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
-                    idx === selectedImageIdx
-                      ? 'border-[#3B2314] ring-2 ring-[#C89B3C]/40'
-                      : 'border-[#E7DEC9] opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  <OptimizedImage
-                    src={img}
-                    alt={`${product.name} thumbnail ${idx + 1}`}
-                    containerClassName="w-full h-full"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Right: Product Info & Purchase */}
         <div className="lg:col-span-6 space-y-6">
           <div>
-            <div className="flex items-center justify-between gap-4">
+            <div>
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#A67C24]">
                 {product.category}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3B2314]">
-                <Star className="w-4 h-4 fill-[#C89B3C] text-[#C89B3C]" />
-                {Number(product.rating || 4.8).toFixed(1)}
-                <span className="text-xs text-[#4A443F] font-normal">
-                  ({product.reviewCount || 0} reviews)
-                </span>
               </span>
             </div>
 
@@ -350,7 +320,7 @@ export default function ProductDetailsPage() {
           <h2 className="font-display text-3xl font-bold text-[#1E1C1A] mb-6">
             More From {product.category}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}

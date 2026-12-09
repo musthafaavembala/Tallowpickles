@@ -1,5 +1,9 @@
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
-import { storage, isFirebaseConfigured } from '../lib/firebase';
+import {
+  storage,
+  isFirebaseConfigured,
+  isFirebaseStorageConfigured,
+} from '../lib/firebase';
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
@@ -33,8 +37,13 @@ export async function uploadProductImage(file, folder = 'products') {
     throw new Error(validationError);
   }
 
-  if (!isFirebaseConfigured || !storage) {
+  if (!isFirebaseConfigured) {
     return readFileAsDataUrl(file);
+  }
+  if (!isFirebaseStorageConfigured || !storage) {
+    throw new Error(
+      'Firebase Storage is not configured. Set VITE_FIREBASE_STORAGE_BUCKET before uploading product images.'
+    );
   }
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -46,23 +55,14 @@ export async function uploadProductImage(file, folder = 'products') {
   return getDownloadURL(snapshot.ref);
 }
 
-export async function uploadMultipleProductImages(files, folder = 'products') {
-  const fileArray = Array.from(files || []);
-  const results = [];
-  for (const file of fileArray) {
-    const url = await uploadProductImage(file, folder);
-    results.push(url);
-  }
-  return results;
-}
-
 export async function deleteStorageImage(imageUrl) {
-  if (!isFirebaseConfigured || !storage || !imageUrl) return;
+  if (!imageUrl) return;
   if (!imageUrl.startsWith('https://firebasestorage.googleapis.com')) return;
-  try {
-    const imageRef = ref(storage, imageUrl);
-    await deleteObject(imageRef);
-  } catch {
-    // Non-blocking cleanup failure
+  if (!isFirebaseStorageConfigured || !storage) {
+    throw new Error(
+      'Firebase Storage is not configured. Set VITE_FIREBASE_STORAGE_BUCKET to manage this image.'
+    );
   }
+  const imageRef = ref(storage, imageUrl);
+  await deleteObject(imageRef);
 }

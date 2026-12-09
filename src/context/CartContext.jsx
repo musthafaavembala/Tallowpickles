@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import { getPrimaryProductImage } from '../utils/productImages';
 
 const CartContext = createContext(null);
 const CART_STORAGE_KEY = 'tellow_temp_cart_v1';
@@ -74,7 +75,7 @@ export function CartProvider({ children }) {
             weight: selectedWeightObj.weight,
             price: Number(selectedWeightObj.price),
             compareAtPrice: Number(selectedWeightObj.compareAtPrice || 0),
-            image: product.images?.[0] || '/samples/hero-pickles.jpg',
+            image: getPrimaryProductImage(product),
             quantity: Math.min(quantity, maxStock),
             maxStock,
           },

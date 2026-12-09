@@ -2,6 +2,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { CheckCircle2, Package, MapPin, ArrowRight } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatCurrency } from '../../utils/formatters';
+import { formatDeliveryAddressLines } from '../../utils/addresses';
 
 export default function OrderConfirmationPage() {
   const { orderId } = useParams();
@@ -38,11 +39,12 @@ export default function OrderConfirmationPage() {
                   <MapPin className="w-4 h-4 text-[#C89B3C]" /> Delivery Address
                 </p>
                 <p className="text-[#1E1C1A] font-medium">{order.shippingAddress?.fullName}</p>
+                {formatDeliveryAddressLines(order.shippingAddress).map((line, index) => (
+                  <p key={`confirmation-address-${index}`} className="text-[#4A443F]">{line}</p>
+                ))}
                 <p className="text-[#4A443F]">
-                  {order.shippingAddress?.line1}, {order.shippingAddress?.city},{' '}
-                  {order.shippingAddress?.state} — {order.shippingAddress?.pincode}
+                  Phone: {order.shippingAddress?.phone || order.customerPhone}
                 </p>
-                <p className="text-[#4A443F]">Phone: {order.customerPhone}</p>
               </div>
               <div>
                 <p className="font-bold text-[#3B2314] flex items-center gap-1.5 mb-1">

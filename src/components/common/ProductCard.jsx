@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag, Star, Flame } from 'lucide-react';
+import { Heart, ShoppingBag, Flame } from 'lucide-react';
 import OptimizedImage from './OptimizedImage';
 import { formatCurrency } from '../../utils/formatters';
+import { getPrimaryProductImage } from '../../utils/productImages';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 
@@ -34,10 +35,11 @@ export default function ProductCard({ product }) {
       <div className="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-[#F5EFE6]">
         <Link to={`/product/${product.slug || product.id}`} className="block w-full h-full">
           <OptimizedImage
-            src={product.images?.[0]}
+            src={getPrimaryProductImage(product)}
             alt={product.name}
+            fit="contain"
             containerClassName="w-full h-full"
-            className="group-hover:scale-105 transition-transform duration-700"
+            className="p-3 group-hover:scale-105 transition-transform duration-700"
           />
         </Link>
 
@@ -78,23 +80,16 @@ export default function ProductCard({ product }) {
       </div>
 
       {/* Content */}
-      <div className="p-4 sm:p-5 flex-1 flex flex-col">
-        <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
+      <div className="p-3 sm:p-5 flex-1 flex flex-col">
+        <div className="text-xs mb-1.5">
           <span className="font-semibold uppercase tracking-[0.12em] text-[#A67C24]">
             {product.category}
-          </span>
-          <span className="inline-flex items-center gap-1 text-[#3B2314] font-medium">
-            <Star className="w-3.5 h-3.5 fill-[#C89B3C] text-[#C89B3C]" />
-            {Number(product.rating || 4.8).toFixed(1)}
-            {product.reviewCount ? (
-              <span className="text-[#4A443F]/70">({product.reviewCount})</span>
-            ) : null}
           </span>
         </div>
 
         <Link
           to={`/product/${product.slug || product.id}`}
-          className="font-display text-xl font-bold text-[#1E1C1A] group-hover:text-[#3B2314] transition-colors line-clamp-1"
+          className="font-display text-lg sm:text-xl font-bold text-[#1E1C1A] group-hover:text-[#3B2314] transition-colors line-clamp-2 sm:line-clamp-1"
         >
           {product.name}
         </Link>
@@ -136,7 +131,7 @@ export default function ProductCard({ product }) {
         </div>
 
         {/* Price & Action */}
-        <div className="mt-auto pt-4 flex items-center justify-between gap-3 border-t border-[#F1E9DC]">
+        <div className="mt-auto pt-3 sm:pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 border-t border-[#F1E9DC]">
           <div>
             <div className="flex items-baseline gap-2">
               <span className="text-lg sm:text-xl font-bold text-[#1E1C1A]">
@@ -161,7 +156,7 @@ export default function ProductCard({ product }) {
             type="button"
             disabled={isOutOfStock}
             onClick={() => addToCart(product, selectedWeight, 1)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#3B2314] text-[#FAF6F0] hover:bg-[#5A3823] disabled:bg-[#D6CCC0] disabled:text-[#6B6259] disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#3B2314] text-[#FAF6F0] hover:bg-[#5A3823] disabled:bg-[#D6CCC0] disabled:text-[#6B6259] disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
           >
             <ShoppingBag className="w-4 h-4" />
             <span>{isOutOfStock ? 'Sold Out' : 'Add'}</span>

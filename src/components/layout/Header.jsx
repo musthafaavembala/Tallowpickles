@@ -21,7 +21,7 @@ export default function Header() {
   const navigate = useNavigate();
   const { cartCount } = useCart();
   const { user, profile, wishlist, isAdmin, logout } = useAuth();
-  const { categories, settings } = useStore();
+  const { categories } = useStore();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
@@ -64,17 +64,11 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40">
-      {/* Top Announcement Bar */}
-      <div className="bg-[#3B2314] text-[#FAF6F0] text-[11px] sm:text-xs py-2 px-4 text-center tracking-wide border-b border-[#C89B3C]/25">
-        <span className="text-[#DFBA66] font-semibold mr-1.5">TELLOW</span>
-        <span className="opacity-90">{settings.announcementText}</span>
-      </div>
-
       {/* Main Navigation */}
       <div className="bg-[#FAF6F0]/95 backdrop-blur-md border-b border-[#E7DEC9] shadow-[0_4px_20px_-10px_rgba(59,35,20,0.08)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Mobile Menu Button + Logo */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -145,7 +139,7 @@ export default function Header() {
           </nav>
 
           {/* Right: Search, Wishlist, Cart, Account */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex items-center gap-0 sm:gap-2.5 shrink-0">
             {/* Desktop expandable / quick search */}
             <form
               onSubmit={handleSearchSubmit}
@@ -165,7 +159,7 @@ export default function Header() {
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label="Search products"
-              className="xl:hidden p-2 rounded-xl text-[#3B2314] hover:bg-[#EFE7DA] transition-colors cursor-pointer"
+              className="xl:hidden max-[374px]:hidden p-2 rounded-xl text-[#3B2314] hover:bg-[#EFE7DA] transition-colors cursor-pointer"
             >
               <Search className="w-5 h-5" />
             </button>
@@ -264,7 +258,7 @@ export default function Header() {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3B2314] text-[#FAF6F0] hover:bg-[#5A3823] text-xs sm:text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl bg-[#3B2314] text-[#FAF6F0] hover:bg-[#5A3823] text-xs sm:text-sm font-semibold transition-colors"
               >
                 <User className="w-4 h-4" />
                 <span className="hidden sm:inline">Login</span>

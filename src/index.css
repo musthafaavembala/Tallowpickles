@@ -18,6 +18,16 @@
   }
 }
 
+@media (pointer: coarse) {
+  button,
+  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  select,
+  textarea {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;

@@ -28,12 +28,15 @@ export function AuthProvider({ children }) {
       id: 'addr-demo-1',
       label: 'Home',
       fullName: 'Rohan Varghese',
-      phone: '+91 98450 11223',
-      line1: '42, Palm Grove Residency, Indiranagar',
-      line2: '100 Feet Road',
-      city: 'Bengaluru',
+      phone: '9845011223',
+      houseBuilding: 'Palm Grove Residency',
+      houseNumber: '42',
+      streetLocality: '100 Feet Road, Indiranagar',
+      postOffice: 'Indiranagar',
+      district: 'Bengaluru Urban',
       state: 'Karnataka',
       pincode: '560038',
+      landmark: '',
       isDefault: true,
     },
   ]);
@@ -252,15 +255,17 @@ export function AuthProvider({ children }) {
         : [...nextAddresses, normalized];
 
       if (!nextAddresses.some((a) => a.isDefault) && nextAddresses.length > 0) {
-        nextAddresses[0].isDefault = true;
+        nextAddresses = nextAddresses.map((address, index) => ({
+          ...address,
+          isDefault: index === 0,
+        }));
       }
-
-      setAddresses(nextAddresses);
-      addToast('Shipping address saved');
 
       if (isFirebaseConfigured && user?.uid) {
         await updateUserProfileData(user.uid, { addresses: nextAddresses });
       }
+      setAddresses(nextAddresses);
+      addToast('Shipping address saved');
       return normalized;
     },
     [addresses, user, addToast]
@@ -269,11 +274,11 @@ export function AuthProvider({ children }) {
   const deleteAddress = useCallback(
     async (addressId) => {
       const nextAddresses = addresses.filter((a) => a.id !== addressId);
-      setAddresses(nextAddresses);
-      addToast('Address removed', 'info');
       if (isFirebaseConfigured && user?.uid) {
         await updateUserProfileData(user.uid, { addresses: nextAddresses });
       }
+      setAddresses(nextAddresses);
+      addToast('Address removed', 'info');
     },
     [addresses, user, addToast]
   );

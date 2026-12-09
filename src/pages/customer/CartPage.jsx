@@ -73,7 +73,9 @@ export default function CartPage() {
                     <OptimizedImage
                       src={item.image}
                       alt={item.name}
+                      fit="contain"
                       containerClassName="w-full h-full"
+                      className="p-1"
                     />
                   </Link>
 

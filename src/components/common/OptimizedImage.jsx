@@ -7,6 +7,7 @@ export default function OptimizedImage({
   className = '',
   containerClassName = '',
   loading = 'lazy',
+  fit = 'cover',
 }) {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
@@ -38,7 +39,9 @@ export default function OptimizedImage({
         loading={loading}
         onLoad={() => setLoaded(true)}
         onError={() => setError(true)}
-        className={`w-full h-full object-cover transition-all duration-500 ${
+        className={`w-full h-full ${
+          fit === 'contain' ? 'object-contain' : 'object-cover'
+        } transition-all duration-500 ${
           loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'
         } ${className}`}
       />

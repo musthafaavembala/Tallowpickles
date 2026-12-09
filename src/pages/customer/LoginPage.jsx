@@ -58,7 +58,7 @@ export default function LoginPage() {
           </h1>
           <p className="text-xs sm:text-sm text-[#4A443F]">
             {mode === 'login'
-              ? 'Access your saved addresses, wishlist, and live order tracking.'
+              ? 'Access your saved addresses, wishlist, order status, and courier details.'
               : 'Enter your registered email to receive password reset instructions.'}
           </p>
         </div>

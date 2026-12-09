@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import {
   Upload,
@@ -7,12 +7,16 @@ import {
   Save,
   ArrowLeft,
   ImagePlus,
-  Star,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { useCart } from '../../context/CartContext';
-import { uploadMultipleProductImages } from '../../services/storageService';
+import {
+  deleteStorageImage,
+  uploadProductImage,
+  validateImageFile,
+} from '../../services/storageService';
 import { slugify } from '../../utils/formatters';
+import { isFirebaseConfigured, isFirebaseStorageConfigured } from '../../lib/firebase';
 
 const DEFAULT_WEIGHTS = [
   { weight: '100g', price: 249, compareAtPrice: 299, stock: 25 },
@@ -39,6 +43,7 @@ export default function AdminProductFormPage() {
   const [shelfLife, setShelfLife] = useState('6 Months');
   const [weights, setWeights] = useState(DEFAULT_WEIGHTS);
   const [images, setImages] = useState([]);
+  const [primaryImageKey, setPrimaryImageKey] = useState('');
   const [available, setAvailable] = useState(true);
   const [published, setPublished] = useState(true);
   const [featured, setFeatured] = useState(false);
@@ -47,6 +52,7 @@ export default function AdminProductFormPage() {
   const [uploadingImages, setUploadingImages] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const previewUrls = useRef(new Set());
 
   useEffect(() => {
     if (existing) {
@@ -62,7 +68,15 @@ export default function AdminProductFormPage() {
       setSpiceLevel(existing.spiceLevel || 'Medium');
       setShelfLife(existing.shelfLife || '6 Months');
       setWeights(existing.weights?.length ? existing.weights : DEFAULT_WEIGHTS);
-      setImages(existing.images || []);
+      const imageUrls = Array.from(
+        new Set([...(existing.images || []), existing.primaryImage].filter(Boolean))
+      );
+      setImages(imageUrls.map((url) => ({ key: url, url, file: null })));
+      setPrimaryImageKey(
+        imageUrls.includes(existing.primaryImage)
+          ? existing.primaryImage
+          : imageUrls[0] || ''
+      );
       setAvailable(existing.available ?? true);
       setPublished(existing.published ?? true);
       setFeatured(existing.featured ?? false);
@@ -70,34 +84,82 @@ export default function AdminProductFormPage() {
     }
   }, [existing]);
 
-  const handleFileUpload = async (e) => {
-    const files = e.target.files;
-    if (!files?.length) return;
-    setUploadingImages(true);
-    setError('');
-    try {
-      const uploadedUrls = await uploadMultipleProductImages(files, 'products');
-      setImages((prev) => [...prev, ...uploadedUrls]);
-      addToast(`${uploadedUrls.length} image(s) added`);
-    } catch (err) {
-      setError(err.message || 'Image upload failed.');
-    } finally {
-      setUploadingImages(false);
-      e.target.value = '';
+  useEffect(() => {
+    return () => {
+      previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls.current.clear();
+    };
+  }, []);
+
+  const createPendingImage = (file) => {
+    const url = URL.createObjectURL(file);
+    previewUrls.current.add(url);
+    return {
+      key: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      url,
+      file,
+    };
+  };
+
+  const releasePreview = (image) => {
+    if (image.file && previewUrls.current.has(image.url)) {
+      URL.revokeObjectURL(image.url);
+      previewUrls.current.delete(image.url);
     }
   };
 
-  const removeImage = (idx) => {
-    setImages((prev) => prev.filter((_, i) => i !== idx));
+  const handleAddImages = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setError('');
+    const validationError = files.map(validateImageFile).find(Boolean);
+    if (validationError) {
+      setError(validationError);
+    } else {
+      const newImages = files.map(createPendingImage);
+      setImages((current) => [...current, ...newImages]);
+      if (!primaryImageKey && newImages[0]) {
+        setPrimaryImageKey(newImages[0].key);
+      }
+      addToast(
+        `${files.length} image${files.length === 1 ? '' : 's'} selected. Save the product to publish the change.`
+      );
+    }
+    e.target.value = '';
   };
 
-  const makePrimaryImage = (idx) => {
-    if (idx === 0) return;
-    setImages((prev) => {
-      const copy = [...prev];
-      const [chosen] = copy.splice(idx, 1);
-      return [chosen, ...copy];
-    });
+  const handleReplacePrimaryImage = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setError(validationError);
+    } else {
+      const replacement = createPendingImage(file);
+      const primaryIndex = images.findIndex((image) => image.key === primaryImageKey);
+      if (primaryIndex === -1) {
+        setImages((current) => [...current, replacement]);
+      } else {
+        releasePreview(images[primaryIndex]);
+        setImages((current) =>
+          current.map((image, index) => (index === primaryIndex ? replacement : image))
+        );
+      }
+      setPrimaryImageKey(replacement.key);
+      addToast('Replacement image selected. Save the product to publish the change.');
+    }
+    e.target.value = '';
+  };
+
+  const removeImage = (imageKey) => {
+    const removedImage = images.find((image) => image.key === imageKey);
+    const nextImages = images.filter((image) => image.key !== imageKey);
+    if (removedImage) releasePreview(removedImage);
+    setImages(nextImages);
+    if (primaryImageKey === imageKey) {
+      setPrimaryImageKey(nextImages[0]?.key || '');
+    }
   };
 
   const updateWeightField = (idx, field, value) => {
@@ -130,45 +192,95 @@ export default function AdminProductFormPage() {
       setError('Product name is required.');
       return;
     }
-    if (images.length === 0) {
-      setError('Please upload at least one product image from your phone or computer.');
-      return;
-    }
-
     const ingredients = ingredientsText
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const payload = {
-      name: name.trim(),
-      slug: slugify(name),
-      category,
-      shortDescription: shortDescription.trim(),
-      description: description.trim(),
-      ingredients,
-      spiceLevel,
-      shelfLife: shelfLife.trim() || '6 Months',
-      weights,
-      images,
-      available,
-      published,
-      featured,
-      bestSeller,
-    };
-
     setSaving(true);
+    setUploadingImages(images.some((image) => image.file));
+    const uploadedImageUrls = [];
+    let productSaved = false;
     try {
+      const savedImages = [];
+      for (const image of images) {
+        const url = image.file
+          ? await uploadProductImage(image.file, 'products')
+          : image.url;
+        if (image.file) uploadedImageUrls.push(url);
+        savedImages.push({ key: image.key, url });
+      }
+      const nextImages = savedImages.map((image) => image.url);
+      const nextPrimaryImage =
+        savedImages.find((image) => image.key === primaryImageKey)?.url ||
+        nextImages[0] ||
+        '';
+      const payload = {
+        name: name.trim(),
+        slug: slugify(name),
+        category,
+        shortDescription: shortDescription.trim(),
+        description: description.trim(),
+        ingredients,
+        spiceLevel,
+        shelfLife: shelfLife.trim() || '6 Months',
+        weights,
+        images: nextImages,
+        primaryImage: nextPrimaryImage,
+        available,
+        published,
+        featured,
+        bestSeller,
+      };
+
       if (isEditing) {
         await updateProduct(id, payload);
       } else {
         await addProduct(payload);
       }
+      productSaved = true;
+
+      const oldImages = new Set([
+        ...(existing?.images || []),
+        existing?.primaryImage,
+      ].filter(Boolean));
+      const removedImages = Array.from(oldImages).filter(
+        (imageUrl) => !nextImages.includes(imageUrl)
+      );
+      const cleanupErrors = [];
+      for (const imageUrl of removedImages) {
+        try {
+          await deleteStorageImage(imageUrl);
+        } catch (cleanupError) {
+          cleanupErrors.push(cleanupError.message || 'Unknown Storage error');
+        }
+      }
+      if (cleanupErrors.length) {
+        addToast(
+          `Product saved, but an old image could not be deleted: ${cleanupErrors.join('; ')}`,
+          'error'
+        );
+      }
       navigate('/admin/products');
     } catch (err) {
-      setError(err.message || 'Could not save product.');
+      let message = err.message || 'Could not save product.';
+      if (!productSaved) {
+        const cleanupErrors = [];
+        for (const imageUrl of uploadedImageUrls) {
+          try {
+            await deleteStorageImage(imageUrl);
+          } catch (cleanupError) {
+            cleanupErrors.push(cleanupError.message || 'Unknown Storage error');
+          }
+        }
+        if (cleanupErrors.length) {
+          message += ` Temporary image cleanup failed: ${cleanupErrors.join('; ')}`;
+        }
+      }
+      setError(message);
     } finally {
       setSaving(false);
+      setUploadingImages(false);
     }
   };
 
@@ -307,73 +419,106 @@ export default function AdminProductFormPage() {
           </div>
         </div>
 
-        {/* Multi-Image Upload */}
+        {/* Product Images */}
         <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-display text-xl font-bold text-[#3B2314]">
-                2. Product Photography (Multiple Images)
-              </h2>
-              <p className="text-xs text-[#4A443F]">
-                Upload jar photos directly from your phone camera/gallery or computer (PNG/JPG/WebP, max 5MB each).
-              </p>
-            </div>
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#3B2314]">
+              2. Product Images
+            </h2>
+            <p className="text-xs text-[#4A443F]">
+              Manage product photos here. Choose one image for the customer storefront; customers will see only that image.
+            </p>
+            <p className="text-xs text-[#4A443F] mt-1">
+              {isFirebaseStorageConfigured
+                ? 'Images are stored in Firebase Storage and synced to the storefront.'
+                : isFirebaseConfigured
+                  ? 'Set VITE_FIREBASE_STORAGE_BUCKET to enable cloud image uploads.'
+                  : 'Demo Preview image uploads are temporary; configure Firebase Storage for persistent images.'}
+            </p>
           </div>
 
-          <label className="flex flex-col items-center justify-center border-2 border-dashed border-[#C89B3C]/60 rounded-2xl p-6 sm:p-8 bg-[#FAF6F0] hover:bg-[#F3ECE1] transition-colors cursor-pointer text-center">
-            <ImagePlus className="w-8 h-8 text-[#C89B3C] mb-2" />
-            <span className="text-sm font-bold text-[#3B2314]">
-              {uploadingImages ? 'Uploading Images...' : 'Tap or Click to Upload Product Photos'}
-            </span>
-            <span className="text-xs text-[#4A443F] mt-1">
-              Supports multiple image selection from mobile or desktop
-            </span>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleFileUpload}
-              disabled={uploadingImages}
-              className="hidden"
-            />
-          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="flex items-center justify-center gap-2 min-h-12 px-4 py-3 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] hover:bg-[#F3ECE1] text-sm font-bold text-[#3B2314] text-center cursor-pointer">
+              <ImagePlus className="w-4 h-4 text-[#C89B3C]" />
+              Add Images
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleAddImages}
+                disabled={uploadingImages || saving}
+                className="sr-only"
+              />
+            </label>
+            <label className="flex items-center justify-center gap-2 min-h-12 px-4 py-3 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] hover:bg-[#F3ECE1] text-sm font-bold text-[#3B2314] text-center cursor-pointer">
+              <Upload className="w-4 h-4 text-[#C89B3C]" />
+              Replace Storefront Image
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleReplacePrimaryImage}
+                disabled={uploadingImages || saving}
+                className="sr-only"
+              />
+            </label>
+          </div>
 
-          {images.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-              {images.map((img, idx) => (
+          {images.length ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {images.map((image, index) => (
                 <div
-                  key={`${img}-${idx}`}
-                  className="relative group rounded-xl overflow-hidden border border-[#E7DEC9] aspect-square bg-[#FAF6F0]"
+                  key={image.key}
+                  className={`overflow-hidden rounded-xl border ${
+                    image.key === primaryImageKey
+                      ? 'border-[#3B2314] ring-2 ring-[#C89B3C]/40'
+                      : 'border-[#E7DEC9]'
+                  } bg-[#FAF6F0]`}
                 >
-                  <img
-                    src={img}
-                    alt={`Product upload ${idx + 1}`}
-                    className="w-full h-full object-cover"
-                  />
-                  {idx === 0 ? (
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#3B2314] text-[#DFBA66] text-[10px] font-bold inline-flex items-center gap-1">
-                      <Star className="w-3 h-3 fill-current" /> Primary
-                    </span>
-                  ) : (
+                  <div className="relative aspect-square">
+                    <img
+                      src={image.url}
+                      alt={`${name || 'Product'} image ${index + 1}`}
+                      className="w-full h-full object-contain p-2"
+                    />
                     <button
                       type="button"
-                      onClick={() => makePrimaryImage(idx)}
-                      className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-[#3B2314] text-[10px] font-bold hover:bg-[#DFBA66] cursor-pointer"
+                      onClick={() => removeImage(image.key)}
+                      aria-label={`Delete image ${index + 1}`}
+                      disabled={saving}
+                      className="absolute top-2 right-2 w-9 h-9 rounded-full bg-rose-700 text-white flex items-center justify-center opacity-90 hover:opacity-100 disabled:opacity-50 cursor-pointer"
                     >
-                      Set Primary
+                      <X className="w-4 h-4" />
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeImage(idx)}
-                    aria-label="Remove image"
-                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-rose-700 text-white flex items-center justify-center opacity-90 hover:opacity-100 cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                  </div>
+                  <label className="flex items-center gap-2 min-h-11 px-2.5 border-t border-[#E7DEC9] text-xs font-semibold text-[#3B2314] cursor-pointer">
+                    <input
+                      type="radio"
+                      name="primaryProductImage"
+                      checked={image.key === primaryImageKey}
+                      onChange={() => setPrimaryImageKey(image.key)}
+                      disabled={saving}
+                      className="w-4 h-4 accent-[#3B2314]"
+                    />
+                    Storefront image
+                  </label>
                 </div>
               ))}
             </div>
+          ) : (
+            <p className="rounded-xl border border-dashed border-[#E0D4BE] bg-[#FAF6F0] p-5 text-center text-sm text-[#4A443F]">
+              No product images yet. Add an image to display it on the storefront.
+            </p>
+          )}
+
+          {images.some((image) => image.file) && (
+            <p className="text-xs text-[#4A443F]">
+              New image files are selected. Save the product to upload and publish them.
+            </p>
+          )}
+          {uploadingImages && (
+            <p className="text-xs font-semibold text-[#3B2314]" role="status">
+              Uploading product images...
+            </p>
           )}
         </div>
 

@@ -4,7 +4,6 @@ import {
   INITIAL_CUSTOMERS,
   INITIAL_ORDERS,
   INITIAL_PRODUCTS,
-  INITIAL_REVIEWS,
   INITIAL_SETTINGS,
 } from '../data/demoData';
 import { isFirebaseConfigured } from '../lib/firebase';
@@ -26,6 +25,7 @@ import {
   generateOrderId,
   subscribeToAllOrders,
   subscribeToUserOrders,
+  updateOrderTrackingInFirestore,
   updateOrderStatusInFirestore,
 } from '../services/orderService';
 import {
@@ -33,7 +33,9 @@ import {
   subscribeToCustomers,
   subscribeToSettings,
 } from '../services/settingsService';
+import { deleteStorageImage } from '../services/storageService';
 import { slugify } from '../utils/formatters';
+import { validateOrderTrackingDetails } from '../utils/orderTracking';
 import { useAuth } from './AuthContext';
 import { useCart } from './CartContext';
 
@@ -47,7 +49,6 @@ export function StoreProvider({ children }) {
   const [categories, setCategories] = useState(isFirebaseConfigured ? [] : INITIAL_CATEGORIES);
   const [orders, setOrders] = useState(isFirebaseConfigured ? [] : INITIAL_ORDERS);
   const [customers, setCustomers] = useState(isFirebaseConfigured ? [] : INITIAL_CUSTOMERS);
-  const [reviews] = useState(INITIAL_REVIEWS);
   const [settings, setSettings] = useState(INITIAL_SETTINGS);
   const [loadingProducts, setLoadingProducts] = useState(isFirebaseConfigured);
 
@@ -129,8 +130,6 @@ export function StoreProvider({ children }) {
         ...productData,
         id: newId,
         slug: productData.slug || slugify(productData.name),
-        rating: 4.9,
-        reviewCount: 0,
         createdAt: now,
         updatedAt: now,
       };
@@ -163,14 +162,28 @@ export function StoreProvider({ children }) {
   const deleteProduct = useCallback(
     async (productId) => {
       if (isFirebaseConfigured) {
+        const product = products.find((item) => item.id === productId);
         await deleteProductInFirestore(productId);
+        const cleanupErrors = [];
+        for (const imageUrl of product?.images || []) {
+          try {
+            await deleteStorageImage(imageUrl);
+          } catch (error) {
+            cleanupErrors.push(error.message || 'Unknown Storage error');
+          }
+        }
+        if (cleanupErrors.length) {
+          throw new Error(
+            `Product deleted, but an image could not be removed from Storage: ${cleanupErrors.join('; ')}`
+          );
+        }
         addToast('Product deleted', 'info');
         return;
       }
       setProducts((prev) => prev.filter((p) => p.id !== productId));
       addToast('Product deleted', 'info');
     },
-    [addToast]
+    [addToast, products]
   );
 
   const toggleProductPublish = useCallback(
@@ -243,7 +256,6 @@ export function StoreProvider({ children }) {
         id: orderId,
         userId: user?.uid || 'guest-demo',
         orderStatus: 'Order Placed',
-        courierNote: 'Order received. Scheduled for artisanal packing.',
         createdAt: now,
         updatedAt: now,
       };
@@ -279,6 +291,20 @@ export function StoreProvider({ children }) {
 
   const updateOrderStatus = useCallback(
     async (orderId, orderStatus, courierNote) => {
+      const currentOrder = orders.find((order) => order.id === orderId);
+      if (!currentOrder) {
+        throw new Error('The selected order could not be found.');
+      }
+      const nextDetails = {
+        courierCompany: currentOrder.courierCompany || '',
+        trackingNumber: currentOrder.trackingNumber || '',
+        shipmentDate: currentOrder.shipmentDate || '',
+        orderStatus,
+      };
+      const validationError = validateOrderTrackingDetails(nextDetails);
+      if (validationError) {
+        throw new Error(validationError);
+      }
       if (isFirebaseConfigured) {
         await updateOrderStatusInFirestore(orderId, orderStatus, courierNote);
         addToast(`Order ${orderId} updated to ${orderStatus}`);
@@ -298,7 +324,38 @@ export function StoreProvider({ children }) {
       );
       addToast(`Order ${orderId} updated to ${orderStatus}`);
     },
-    [addToast]
+    [addToast, orders]
+  );
+
+  const updateOrderTracking = useCallback(
+    async (orderId, trackingDetails) => {
+      if (!orders.some((order) => order.id === orderId)) {
+        throw new Error('The selected order could not be found.');
+      }
+      const validationError = validateOrderTrackingDetails(trackingDetails);
+      if (validationError) {
+        throw new Error(validationError);
+      }
+      if (isFirebaseConfigured) {
+        await updateOrderTrackingInFirestore(orderId, trackingDetails);
+      } else {
+        setOrders((prev) =>
+          prev.map((order) =>
+            order.id === orderId
+              ? {
+                  ...order,
+                  ...trackingDetails,
+                  trackingNumber: trackingDetails.trackingNumber.trim(),
+                  courierNote: trackingDetails.courierNote.trim(),
+                  updatedAt: new Date().toISOString(),
+                }
+              : order
+          )
+        );
+      }
+      addToast(`Tracking details saved for ${orderId}`);
+    },
+    [addToast, orders]
   );
 
   // Store Settings (Admin)
@@ -320,7 +377,6 @@ export function StoreProvider({ children }) {
       categories,
       orders,
       customers,
-      reviews,
       settings,
       loadingProducts,
       addProduct,
@@ -332,6 +388,7 @@ export function StoreProvider({ children }) {
       deleteCategory,
       placeOrder,
       updateOrderStatus,
+      updateOrderTracking,
       updateSettings,
     }),
     [
@@ -340,7 +397,6 @@ export function StoreProvider({ children }) {
       categories,
       orders,
       customers,
-      reviews,
       settings,
       loadingProducts,
       addProduct,
@@ -352,6 +408,7 @@ export function StoreProvider({ children }) {
       deleteCategory,
       placeOrder,
       updateOrderStatus,
+      updateOrderTracking,
       updateSettings,
     ]
   );

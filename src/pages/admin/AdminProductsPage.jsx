@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatCurrency, getStartingPrice, getTotalStock } from '../../utils/formatters';
+import OptimizedImage from '../../components/common/OptimizedImage';
+import { getPrimaryProductImage } from '../../utils/productImages';
 
 export default function AdminProductsPage() {
   const { products, categories, toggleProductPublish, updateProduct, deleteProduct } =
@@ -19,6 +21,7 @@ export default function AdminProductsPage() {
 
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('all');
+  const [error, setError] = useState('');
 
   const filtered = products.filter((p) => {
     const matchCat = catFilter === 'all' || p.category === catFilter;
@@ -31,7 +34,12 @@ export default function AdminProductsPage() {
 
   const handleDelete = async (product) => {
     if (window.confirm(`Delete "${product.name}" permanently?`)) {
-      await deleteProduct(product.id);
+      setError('');
+      try {
+        await deleteProduct(product.id);
+      } catch (deleteError) {
+        setError(deleteError.message || 'Could not delete the product.');
+      }
     }
   };
 
@@ -54,6 +62,12 @@ export default function AdminProductsPage() {
           Add New Product
         </Link>
       </div>
+
+      {error && (
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800">
+          {error}
+        </div>
+      )}
 
       {/* Filters */}
       <div className="bg-white rounded-2xl border border-[#E7DEC9] p-4 flex flex-col sm:flex-row gap-3 justify-between">
@@ -102,10 +116,11 @@ export default function AdminProductsPage() {
                 <tr key={product.id} className="hover:bg-[#FAF6F0]/60">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={product.images?.[0] || '/samples/hero-pickles.jpg'}
+                      <OptimizedImage
+                        src={getPrimaryProductImage(product)}
                         alt={product.name}
-                        className="w-12 h-12 rounded-xl object-cover border border-[#E7DEC9] shrink-0"
+                        fit="contain"
+                        containerClassName="w-12 h-12 rounded-xl border border-[#E7DEC9] shrink-0"
                       />
                       <div className="min-w-0">
                         <p className="font-bold text-[#1E1C1A] truncate max-w-[220px]">

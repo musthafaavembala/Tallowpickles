@@ -10,6 +10,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../lib/firebase';
+import { validateOrderTrackingDetails } from '../utils/orderTracking';
 
 const COLLECTION = 'orders';
 
@@ -79,4 +80,22 @@ export async function updateOrderStatusInFirestore(orderId, orderStatus, courier
     updates.courierNote = courierNote;
   }
   await updateDoc(doc(db, COLLECTION, orderId), updates);
+}
+
+export async function updateOrderTrackingInFirestore(orderId, trackingDetails) {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase is not configured.');
+  }
+  const validationError = validateOrderTrackingDetails(trackingDetails);
+  if (validationError) {
+    throw new Error(validationError);
+  }
+  await updateDoc(doc(db, COLLECTION, orderId), {
+    courierCompany: trackingDetails.courierCompany,
+    trackingNumber: trackingDetails.trackingNumber.trim(),
+    shipmentDate: trackingDetails.shipmentDate,
+    courierNote: trackingDetails.courierNote.trim(),
+    orderStatus: trackingDetails.orderStatus,
+    updatedAt: serverTimestamp(),
+  });
 }

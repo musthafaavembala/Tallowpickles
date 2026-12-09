@@ -32,7 +32,7 @@ export default function AdminSettingsPage() {
       <div>
         <h1 className="font-display text-3xl font-bold text-[#1E1C1A]">Store Settings</h1>
         <p className="text-sm text-[#4A443F]">
-          Configure shipping rates, Cash on Delivery, contact details, and storefront banner.
+          Configure shipping rates, Cash on Delivery, and contact details.
         </p>
       </div>
 
@@ -78,17 +78,6 @@ export default function AdminSettingsPage() {
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-[#3B2314] mb-1">
-              Top Announcement Banner Text
-            </label>
-            <input
-              type="text"
-              value={form.announcementText || ''}
-              onChange={(e) => setForm({ ...form, announcementText: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
-            />
-          </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4">

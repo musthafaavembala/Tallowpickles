@@ -10,14 +10,18 @@ export default function TellowLogo({
 
   const sizeMap = {
     sm: { wordmark: 'text-xl sm:text-2xl tracking-[0.22em]', emblem: 'w-7 h-7', sub: 'text-[9px]' },
-    md: { wordmark: 'text-2xl sm:text-3xl tracking-[0.24em]', emblem: 'w-9 h-9', sub: 'text-[10px]' },
+    md: {
+      wordmark: 'text-lg sm:text-3xl tracking-[0.16em] sm:tracking-[0.24em]',
+      emblem: 'w-7 h-7 sm:w-9 sm:h-9',
+      sub: 'text-[10px]',
+    },
     lg: { wordmark: 'text-3xl sm:text-4xl tracking-[0.26em]', emblem: 'w-11 h-11', sub: 'text-[11px]' },
   };
 
   const styles = sizeMap[size] || sizeMap.md;
 
   const content = (
-    <span className="inline-flex items-center gap-3 group select-none">
+    <span className="inline-flex items-center gap-2 sm:gap-3 group select-none">
       {/* Bespoke geometric TELLOW crest — original seal mark */}
       <svg
         viewBox="0 0 44 44"

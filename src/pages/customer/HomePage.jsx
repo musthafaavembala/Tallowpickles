@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Award,
   Flame,
   ShieldCheck,
   Sparkles,
-  Star,
   Truck,
   ChefHat,
   Leaf,
@@ -15,7 +13,7 @@ import ProductCard from '../../components/common/ProductCard';
 import OptimizedImage from '../../components/common/OptimizedImage';
 
 export default function HomePage() {
-  const { publishedProducts, categories, reviews, settings, loadingProducts } = useStore();
+  const { publishedProducts, categories, settings, loadingProducts } = useStore();
 
   const featuredProducts = publishedProducts.filter((p) => p.featured).slice(0, 4);
   const bestSellers = publishedProducts.filter((p) => p.bestSeller).slice(0, 4);
@@ -69,7 +67,7 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-white/15 max-w-lg">
+              <div className="grid grid-cols-2 gap-4 pt-6 border-t border-white/15 max-w-lg">
                 <div>
                   <p className="font-display text-2xl sm:text-3xl font-bold text-[#DFBA66]">
                     100%
@@ -81,12 +79,6 @@ export default function HomePage() {
                     Zero
                   </p>
                   <p className="text-xs text-[#FAF6F0]/70">Artificial Preservatives</p>
-                </div>
-                <div>
-                  <p className="font-display text-2xl sm:text-3xl font-bold text-[#DFBA66]">
-                    4.9 ★
-                  </p>
-                  <p className="text-xs text-[#FAF6F0]/70">Verified Taste Rating</p>
                 </div>
               </div>
             </div>
@@ -216,13 +208,13 @@ export default function HomePage() {
           </div>
 
           {loadingProducts ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="h-96 rounded-2xl skeleton-shimmer" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {(featuredProducts.length ? featuredProducts : publishedProducts.slice(0, 4)).map(
                 (product) => (
                   <ProductCard key={product.id} product={product} />
@@ -291,7 +283,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {(bestSellers.length ? bestSellers : publishedProducts.slice(0, 4)).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -351,48 +343,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8. CUSTOMER REVIEWS */}
-      <section className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#A67C24]">
-            Verified Buyers
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1E1C1A] mt-1">
-            Loved Across Indian Kitchens
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {reviews.map((rev) => (
-            <div
-              key={rev.id}
-              className="bg-white rounded-2xl border border-[#E7DEC9] p-6 flex flex-col justify-between shadow-sm"
-            >
-              <div>
-                <div className="flex items-center gap-1 text-[#C89B3C] mb-3">
-                  {Array.from({ length: rev.rating }).map((_, idx) => (
-                    <Star key={idx} className="w-4 h-4 fill-current" />
-                  ))}
-                </div>
-                <p className="text-sm text-[#1E1C1A] leading-relaxed italic">
-                  &ldquo;{rev.comment}&rdquo;
-                </p>
-              </div>
-              <div className="mt-5 pt-4 border-t border-[#F1E9DC] flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-bold text-[#3B2314]">{rev.customerName}</p>
-                  <p className="text-xs text-[#4A443F]/75">{rev.location}</p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                  <Award className="w-3 h-3" /> Verified
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 9. FINAL CALLOUT */}
+      {/* 8. FINAL CALLOUT */}
       <section className="pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-[#F1E9DC] border border-[#E0D4BE] p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center md:text-left">

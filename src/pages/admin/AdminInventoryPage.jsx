@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Save, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import OptimizedImage from '../../components/common/OptimizedImage';
+import { getPrimaryProductImage } from '../../utils/productImages';
 
 export default function AdminInventoryPage() {
   const { products, settings, updateProduct } = useStore();
@@ -53,10 +55,11 @@ export default function AdminInventoryPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <img
-                    src={product.images?.[0] || '/samples/hero-pickles.jpg'}
+                  <OptimizedImage
+                    src={getPrimaryProductImage(product)}
                     alt={product.name}
-                    className="w-12 h-12 rounded-xl object-cover border border-[#E7DEC9]"
+                    fit="contain"
+                    containerClassName="w-12 h-12 rounded-xl border border-[#E7DEC9]"
                   />
                   <div>
                     <h2 className="font-display text-xl font-bold text-[#1E1C1A]">

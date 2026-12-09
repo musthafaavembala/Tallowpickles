@@ -1,20 +1,27 @@
 import { useState } from 'react';
-import { Search, Eye, X } from 'lucide-react';
+import { Search, Eye, X, Save } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { useCart } from '../../context/CartContext';
+import { sendOrderShippedNotification } from '../../services/notificationService';
 import {
   formatCurrency,
   formatDateTime,
   ORDER_STATUSES,
   ORDER_STATUS_COLORS,
 } from '../../utils/formatters';
+import { formatDeliveryAddressLines } from '../../utils/addresses';
+import { COURIER_COMPANIES } from '../../utils/orderTracking';
 
 export default function AdminOrdersPage() {
-  const { orders, updateOrderStatus } = useStore();
+  const { orders, updateOrderStatus, updateOrderTracking } = useStore();
+  const { addToast } = useCart();
 
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [noteInput, setNoteInput] = useState('');
+  const [trackingForm, setTrackingForm] = useState(null);
+  const [trackingError, setTrackingError] = useState('');
+  const [savingTracking, setSavingTracking] = useState(false);
 
   const filtered = orders.filter((o) => {
     const matchStatus = statusFilter === 'all' || o.orderStatus === statusFilter;
@@ -28,22 +35,94 @@ export default function AdminOrdersPage() {
 
   const openDetails = (order) => {
     setSelectedOrder(order);
-    setNoteInput(order.courierNote || '');
+    setTrackingForm({
+      courierCompany: order.courierCompany || '',
+      trackingNumber: order.trackingNumber || '',
+      shipmentDate: order.shipmentDate || '',
+      orderStatus: order.orderStatus || 'Processing',
+      courierNote: order.courierNote || '',
+    });
+    setTrackingError('');
+  };
+
+  const notifyShippedOrder = async (orderId, details) => {
+    if (!details.trackingNumber) return;
+    try {
+      const notified = await sendOrderShippedNotification(orderId, details);
+      if (notified) {
+        addToast('Order-shipped notification sent.');
+      }
+    } catch (notificationError) {
+      addToast(
+        `Tracking was saved, but the shipment notification failed: ${notificationError.message}`,
+        'error'
+      );
+    }
   };
 
   const handleStatusChange = async (orderId, newStatus, customNote) => {
-    await updateOrderStatus(orderId, newStatus, customNote);
-    if (selectedOrder?.id === orderId) {
-      setSelectedOrder((prev) =>
-        prev
-          ? {
-              ...prev,
-              orderStatus: newStatus,
-              courierNote: customNote !== undefined ? customNote : prev.courierNote,
-            }
-          : null
-      );
+    try {
+      await updateOrderStatus(orderId, newStatus, customNote);
+      if (newStatus === 'Shipped') {
+        const order = orders.find((item) => item.id === orderId);
+        if (order?.trackingNumber) {
+          await notifyShippedOrder(orderId, order);
+        }
+      }
+      if (selectedOrder?.id === orderId) {
+        setSelectedOrder((prev) =>
+          prev
+            ? {
+                ...prev,
+                orderStatus: newStatus,
+                courierNote: customNote !== undefined ? customNote : prev.courierNote,
+              }
+            : null
+        );
+        setTrackingForm((prev) =>
+          prev
+            ? {
+                ...prev,
+                orderStatus: newStatus,
+                courierNote: customNote !== undefined ? customNote : prev.courierNote,
+              }
+            : null
+        );
+      }
+    } catch (error) {
+      addToast(error.message || 'Could not update order status.', 'error');
     }
+  };
+
+  const handleSaveTracking = async () => {
+    if (!selectedOrder || !trackingForm) return;
+    setTrackingError('');
+    setSavingTracking(true);
+
+    const details = {
+      ...trackingForm,
+      courierCompany: trackingForm.courierCompany.trim(),
+      trackingNumber: trackingForm.trackingNumber.trim(),
+      courierNote: trackingForm.courierNote.trim(),
+    };
+
+    try {
+      await updateOrderTracking(selectedOrder.id, details);
+      setSelectedOrder((prev) => (prev ? { ...prev, ...details } : prev));
+      setTrackingForm(details);
+
+      if (details.orderStatus === 'Shipped') {
+        await notifyShippedOrder(selectedOrder.id, details);
+      }
+    } catch (error) {
+      setTrackingError(error.message || 'Could not save tracking details.');
+    } finally {
+      setSavingTracking(false);
+    }
+  };
+
+  const updateTrackingField = (field, value) => {
+    setTrackingForm((prev) => (prev ? { ...prev, [field]: value } : prev));
   };
 
   return (
@@ -104,7 +183,10 @@ export default function AdminOrdersPage() {
                   <td className="p-4">
                     <p className="font-semibold text-[#1E1C1A]">{order.customerName}</p>
                     <p className="text-[11px] text-[#4A443F]">
-                      {order.shippingAddress?.city}, {order.shippingAddress?.pincode}
+                      {order.shippingAddress?.district || order.shippingAddress?.city}
+                      {order.shippingAddress?.pincode
+                        ? `, ${order.shippingAddress.pincode}`
+                        : ''}
                     </p>
                   </td>
                   <td className="p-4 text-xs text-[#4A443F]">
@@ -180,13 +262,11 @@ export default function AdminOrdersPage() {
               <div>
                 <p className="font-bold text-[#3B2314] mb-1">Shipping Address</p>
                 <p className="font-semibold">{selectedOrder.shippingAddress?.fullName}</p>
-                <p className="text-[#4A443F]">{selectedOrder.shippingAddress?.line1}</p>
-                <p className="text-[#4A443F]">
-                  {selectedOrder.shippingAddress?.city}, {selectedOrder.shippingAddress?.state}{' '}
-                  — {selectedOrder.shippingAddress?.pincode}
-                </p>
+                {formatDeliveryAddressLines(selectedOrder.shippingAddress).map((line, index) => (
+                  <p key={`admin-address-${index}`} className="text-[#4A443F]">{line}</p>
+                ))}
                 <p className="text-[#3B2314] font-medium mt-1">
-                  Phone: {selectedOrder.customerPhone}
+                  Phone: {selectedOrder.shippingAddress?.phone || selectedOrder.customerPhone}
                 </p>
               </div>
               <div>
@@ -218,42 +298,104 @@ export default function AdminOrdersPage() {
               ))}
             </div>
 
-            <div className="space-y-3 pt-2 border-t border-[#F1E9DC]">
-              <label className="block text-xs font-bold text-[#3B2314]">
-                Courier / Dispatch Note (visible to customer on My Orders)
-              </label>
-              <input
-                type="text"
-                value={noteInput}
-                onChange={(e) => setNoteInput(e.target.value)}
-                placeholder="e.g., Dispatched via BlueDart AWB #8942012"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <select
-                  value={selectedOrder.orderStatus}
-                  onChange={(e) =>
-                    handleStatusChange(selectedOrder.id, e.target.value, noteInput)
-                  }
-                  className="px-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-white text-sm font-semibold"
-                >
-                  {ORDER_STATUSES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleStatusChange(selectedOrder.id, selectedOrder.orderStatus, noteInput)
-                  }
-                  className="px-5 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-xs font-bold cursor-pointer"
-                >
-                  Save Dispatch Note
-                </button>
+            {trackingForm && (
+              <div className="space-y-4 pt-2 border-t border-[#F1E9DC]">
+                <div>
+                  <h3 className="text-sm font-bold text-[#3B2314]">
+                    Courier Tracking
+                  </h3>
+                  <p className="text-xs text-[#4A443F] mt-1">
+                    Status is updated manually; carrier scans are not synced.
+                  </p>
+                </div>
+                {trackingError && (
+                  <p
+                    className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800"
+                    role="alert"
+                  >
+                    {trackingError}
+                  </p>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="block text-xs font-semibold text-[#3B2314]">
+                    Courier Company
+                    <select
+                      value={trackingForm.courierCompany}
+                      onChange={(e) => updateTrackingField('courierCompany', e.target.value)}
+                      className="mt-1.5 w-full min-h-11 px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                    >
+                      <option value="">Select courier</option>
+                      {COURIER_COMPANIES.map((company) => (
+                        <option key={company} value={company}>
+                          {company}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block text-xs font-semibold text-[#3B2314]">
+                    AWB / Tracking Number
+                    <input
+                      type="text"
+                      value={trackingForm.trackingNumber}
+                      onChange={(e) => updateTrackingField('trackingNumber', e.target.value)}
+                      placeholder="Enter AWB or tracking number"
+                      autoComplete="off"
+                      className="mt-1.5 w-full min-h-11 px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#3B2314]">
+                    Shipment Date
+                    <input
+                      type="date"
+                      value={trackingForm.shipmentDate}
+                      onChange={(e) => updateTrackingField('shipmentDate', e.target.value)}
+                      className="mt-1.5 w-full min-h-11 px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#3B2314]">
+                    Order Status
+                    <select
+                      value={trackingForm.orderStatus}
+                      onChange={(e) => updateTrackingField('orderStatus', e.target.value)}
+                      className="mt-1.5 w-full min-h-11 px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                    >
+                      {ORDER_STATUSES.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <label className="block text-xs font-semibold text-[#3B2314]">
+                  Dispatch Note (optional)
+                  <input
+                    type="text"
+                    value={trackingForm.courierNote}
+                    onChange={(e) => updateTrackingField('courierNote', e.target.value)}
+                    placeholder="Add a note visible to the customer"
+                    className="mt-1.5 w-full min-h-11 px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                  />
+                </label>
+                <p className="text-xs text-[#4A443F]">
+                  Courier, AWB, and shipment date are required for Shipped, Out for Delivery, or Delivered.
+                </p>
+                <p className="text-xs text-[#4A443F]">
+                  Shipment notifications are sent only when a notification endpoint is configured.
+                </p>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleSaveTracking}
+                    disabled={savingTracking}
+                    className="inline-flex items-center justify-center gap-2 min-h-11 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-sm font-bold disabled:opacity-60 cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" />
+                    {savingTracking ? 'Saving Tracking...' : 'Save Tracking Details'}
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       )}

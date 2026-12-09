@@ -9,12 +9,34 @@ import {
   Trash2,
   CheckCircle2,
   LogOut,
+  Edit3,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import PageHeader from '../../components/common/PageHeader';
 import ProductCard from '../../components/common/ProductCard';
 import EmptyState from '../../components/common/EmptyState';
+import {
+  formatDeliveryAddressLines,
+  INDIAN_STATES,
+  normalizeDeliveryAddress,
+  validateDeliveryAddress,
+} from '../../utils/addresses';
+
+const createEmptyAddressForm = () => ({
+  label: 'Home',
+  fullName: '',
+  phone: '',
+  houseBuilding: '',
+  houseNumber: '',
+  streetLocality: '',
+  postOffice: '',
+  district: '',
+  state: '',
+  pincode: '',
+  landmark: '',
+  isDefault: false,
+});
 
 export default function AccountPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -29,21 +51,14 @@ export default function AccountPage() {
     saveAddress,
     deleteAddress,
     logout,
+    isFirebaseConfigured,
   } = useAuth();
   const { publishedProducts, orders } = useStore();
 
   const [showAddrForm, setShowAddrForm] = useState(false);
-  const [addrForm, setAddrForm] = useState({
-    label: 'Home',
-    fullName: '',
-    phone: '',
-    line1: '',
-    line2: '',
-    city: '',
-    state: 'Kerala',
-    pincode: '',
-    isDefault: false,
-  });
+  const [addrForm, setAddrForm] = useState(createEmptyAddressForm);
+  const [editingAddressId, setEditingAddressId] = useState('');
+  const [addressError, setAddressError] = useState('');
 
   useEffect(() => {
     const t = searchParams.get('tab');
@@ -62,20 +77,44 @@ export default function AccountPage() {
 
   const handleAddAddress = async (e) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(addrForm.pincode.trim())) return;
-    await saveAddress(addrForm);
-    setShowAddrForm(false);
+    setAddressError('');
+    if (isFirebaseConfigured && !user?.uid) {
+      setAddressError('Sign in to save a delivery address to your account.');
+      return;
+    }
+
+    const deliveryAddress = normalizeDeliveryAddress(addrForm);
+    const validationError = validateDeliveryAddress(deliveryAddress);
+    if (validationError) {
+      setAddressError(validationError);
+      return;
+    }
+
+    try {
+      await saveAddress({
+        ...deliveryAddress,
+        ...(editingAddressId ? { id: editingAddressId } : {}),
+        label: addrForm.label.trim() || 'Saved',
+        isDefault: addrForm.isDefault,
+      });
+      setShowAddrForm(false);
+      setEditingAddressId('');
+      setAddrForm(createEmptyAddressForm());
+    } catch (err) {
+      setAddressError(err.message || 'Could not save this address.');
+    }
+  };
+
+  const editAddress = (address) => {
     setAddrForm({
-      label: 'Home',
-      fullName: '',
-      phone: '',
-      line1: '',
-      line2: '',
-      city: '',
-      state: 'Kerala',
-      pincode: '',
-      isDefault: false,
+      ...createEmptyAddressForm(),
+      ...normalizeDeliveryAddress(address),
+      label: address.label || 'Saved',
+      isDefault: Boolean(address.isDefault),
     });
+    setEditingAddressId(address.id);
+    setAddressError('');
+    setShowAddrForm(true);
   };
 
   return (
@@ -230,7 +269,18 @@ export default function AccountPage() {
               </h2>
               <button
                 type="button"
-                onClick={() => setShowAddrForm((v) => !v)}
+                onClick={() => {
+                  if (showAddrForm) {
+                    setShowAddrForm(false);
+                    setEditingAddressId('');
+                    setAddressError('');
+                  } else {
+                    setAddrForm(createEmptyAddressForm());
+                    setEditingAddressId('');
+                    setAddressError('');
+                    setShowAddrForm(true);
+                  }
+                }}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-xs font-bold cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -241,8 +291,13 @@ export default function AccountPage() {
             {showAddrForm && (
               <form
                 onSubmit={handleAddAddress}
-                className="bg-white rounded-2xl border border-[#E7DEC9] p-6 grid grid-cols-1 sm:grid-cols-2 gap-4"
+                className="bg-white rounded-2xl border border-[#E7DEC9] p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4"
               >
+                {addressError && (
+                  <div className="sm:col-span-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                    {addressError}
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-semibold text-[#3B2314] mb-1">
                     Address Label
@@ -264,6 +319,7 @@ export default function AccountPage() {
                     required
                     value={addrForm.fullName}
                     onChange={(e) => setAddrForm({ ...addrForm, fullName: e.target.value })}
+                    autoComplete="name"
                     className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
                   />
                 </div>
@@ -276,45 +332,68 @@ export default function AccountPage() {
                     required
                     value={addrForm.phone}
                     onChange={(e) => setAddrForm({ ...addrForm, phone: e.target.value })}
+                    autoComplete="tel"
                     className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#3B2314] mb-1">
-                    6-Digit Pincode *
+                    House / Building Name *
                   </label>
                   <input
                     type="text"
                     required
-                    maxLength={6}
-                    value={addrForm.pincode}
-                    onChange={(e) =>
-                      setAddrForm({ ...addrForm, pincode: e.target.value.replace(/\D/g, '') })
-                    }
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
-                    Address Line 1 *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={addrForm.line1}
-                    onChange={(e) => setAddrForm({ ...addrForm, line1: e.target.value })}
+                    value={addrForm.houseBuilding}
+                    onChange={(e) => setAddrForm({ ...addrForm, houseBuilding: e.target.value })}
+                    autoComplete="address-line1"
                     className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#3B2314] mb-1">
-                    City *
+                    House Number (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={addrForm.houseNumber}
+                    onChange={(e) => setAddrForm({ ...addrForm, houseNumber: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                    Street / Locality *
                   </label>
                   <input
                     type="text"
                     required
-                    value={addrForm.city}
-                    onChange={(e) => setAddrForm({ ...addrForm, city: e.target.value })}
+                    value={addrForm.streetLocality}
+                    onChange={(e) => setAddrForm({ ...addrForm, streetLocality: e.target.value })}
+                    autoComplete="address-line2"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                    Post Office *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={addrForm.postOffice}
+                    onChange={(e) => setAddrForm({ ...addrForm, postOffice: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                    District *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={addrForm.district}
+                    onChange={(e) => setAddrForm({ ...addrForm, district: e.target.value })}
                     className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
                   />
                 </div>
@@ -322,11 +401,46 @@ export default function AccountPage() {
                   <label className="block text-xs font-semibold text-[#3B2314] mb-1">
                     State *
                   </label>
-                  <input
-                    type="text"
+                  <select
                     required
                     value={addrForm.state}
                     onChange={(e) => setAddrForm({ ...addrForm, state: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                  >
+                    <option value="">Select State</option>
+                    {INDIAN_STATES.map((state) => (
+                      <option key={state} value={state}>{state}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                    PIN Code *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    value={addrForm.pincode}
+                    onChange={(e) =>
+                      setAddrForm({
+                        ...addrForm,
+                        pincode: e.target.value.replace(/\D/g, '').slice(0, 6),
+                      })
+                    }
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                    Landmark (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={addrForm.landmark}
+                    onChange={(e) => setAddrForm({ ...addrForm, landmark: e.target.value })}
                     className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
                   />
                 </div>
@@ -343,7 +457,7 @@ export default function AccountPage() {
                     type="submit"
                     className="px-6 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-xs font-bold cursor-pointer"
                   >
-                    Save Address
+                    {editingAddressId ? 'Update Address' : 'Save Address'}
                   </button>
                 </div>
               </form>
@@ -374,21 +488,32 @@ export default function AccountPage() {
                           </span>
                         )}
                       </div>
-                      <p className="text-[#4A443F]">{addr.line1}</p>
-                      <p className="text-[#4A443F]">
-                        {addr.city}, {addr.state} — {addr.pincode}
-                      </p>
                       <p className="text-xs text-[#3B2314] font-medium">{addr.phone}</p>
+                      {formatDeliveryAddressLines(addr).map((line, index) => (
+                        <p key={`${addr.id}-line-${index}`} className="text-[#4A443F]">
+                          {line}
+                        </p>
+                      ))}
                     </div>
                     <div className="flex flex-col items-end justify-between">
-                      <button
-                        type="button"
-                        onClick={() => deleteAddress(addr.id)}
-                        className="p-2 text-rose-700 hover:bg-rose-50 rounded-lg cursor-pointer"
-                        aria-label="Delete address"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => editAddress(addr)}
+                          className="p-2 text-[#3B2314] hover:bg-[#FAF6F0] rounded-lg cursor-pointer"
+                          aria-label="Edit address"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteAddress(addr.id)}
+                          className="p-2 text-rose-700 hover:bg-rose-50 rounded-lg cursor-pointer"
+                          aria-label="Delete address"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                       {!addr.isDefault && (
                         <button
                           type="button"
@@ -418,7 +543,7 @@ export default function AccountPage() {
                 actionTo="/shop"
               />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {wishlistProducts.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}

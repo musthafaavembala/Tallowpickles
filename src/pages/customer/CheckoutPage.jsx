@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   MapPin,
@@ -14,44 +14,26 @@ import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import PageHeader from '../../components/common/PageHeader';
 import EmptyState from '../../components/common/EmptyState';
+import OptimizedImage from '../../components/common/OptimizedImage';
 import { PAYMENT_METHODS } from '../../services/paymentService';
 import { formatCurrency } from '../../utils/formatters';
-
-const INDIAN_STATES = [
-  'Andhra Pradesh',
-  'Assam',
-  'Bihar',
-  'Chandigarh',
-  'Chhattisgarh',
-  'Delhi',
-  'Goa',
-  'Gujarat',
-  'Haryana',
-  'Himachal Pradesh',
-  'Jammu & Kashmir',
-  'Jharkhand',
-  'Karnataka',
-  'Kerala',
-  'Madhya Pradesh',
-  'Maharashtra',
-  'Odisha',
-  'Punjab',
-  'Rajasthan',
-  'Tamil Nadu',
-  'Telangana',
-  'Uttar Pradesh',
-  'Uttarakhand',
-  'West Bengal',
-];
+import {
+  formatDeliveryAddressLines,
+  INDIAN_STATES,
+  normalizeDeliveryAddress,
+  validateDeliveryAddress,
+} from '../../utils/addresses';
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const { items, subtotal, clearCart, addToast } = useCart();
   const { user, profile, addresses, saveAddress } = useAuth();
   const { settings, placeOrder } = useStore();
+  const savedAddresses = user?.uid ? addresses : [];
 
   const [selectedAddressId, setSelectedAddressId] = useState('');
-  const [useNewAddress, setUseNewAddress] = useState(addresses.length === 0);
+  const [useNewAddress, setUseNewAddress] = useState(true);
+  const [editingAddressId, setEditingAddressId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState(settings.codEnabled ? 'cod' : 'razorpay');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -60,26 +42,32 @@ export default function CheckoutPage() {
     fullName: profile?.name || '',
     phone: profile?.phone || '',
     email: user?.email || profile?.email || '',
-    line1: '',
-    line2: '',
-    city: '',
-    state: 'Kerala',
+    houseBuilding: '',
+    houseNumber: '',
+    streetLocality: '',
+    postOffice: '',
+    district: '',
+    state: '',
     pincode: '',
-    saveForFuture: true,
+    landmark: '',
+    saveForFuture: false,
   });
 
   useEffect(() => {
-    const def = addresses.find((a) => a.isDefault) || addresses[0];
-    if (def && !selectedAddressId) {
-      setSelectedAddressId(def.id);
-      setUseNewAddress(false);
-    }
-  }, [addresses, selectedAddressId]);
+    setForm((current) => ({
+      ...current,
+      fullName: current.fullName || profile?.name || '',
+      phone: current.phone || profile?.phone || '',
+      email: current.email || user?.email || profile?.email || '',
+    }));
+  }, [profile?.email, profile?.name, profile?.phone, user?.email]);
 
   const freeThreshold = Number(settings.freeShippingThreshold || 999);
   const shippingCharge = subtotal >= freeThreshold ? 0 : Number(settings.shippingCharge || 79);
   const codFee = paymentMethod === 'cod' ? Number(settings.codFee || 0) : 0;
   const totalAmount = subtotal + shippingCharge + codFee;
+  const selectedSavedAddress = savedAddresses.find((address) => address.id === selectedAddressId);
+  const addressToReview = useNewAddress ? form : selectedSavedAddress;
 
   if (items.length === 0) {
     return (
@@ -95,25 +83,31 @@ export default function CheckoutPage() {
     );
   }
 
-  const validateNewAddress = () => {
-    if (!form.fullName.trim()) return 'Full name is required.';
-    if (!/^[+\d\s-]{10,15}$/.test(form.phone.trim())) {
-      return 'Enter a valid 10-digit mobile number.';
-    }
-    if (!form.email.trim() || !form.email.includes('@')) {
-      return 'Enter a valid email address for order confirmation.';
-    }
-    if (!form.line1.trim()) return 'Street address / House No. is required.';
-    if (!form.city.trim()) return 'City is required.';
-    if (!/^\d{6}$/.test(form.pincode.trim())) {
-      return 'Enter a valid 6-digit Indian pincode.';
-    }
-    return null;
-  };
-
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
     setError('');
+
+    let shippingAddress;
+    if (useNewAddress) {
+      shippingAddress = normalizeDeliveryAddress(form);
+    } else if (selectedSavedAddress) {
+      shippingAddress = normalizeDeliveryAddress(selectedSavedAddress);
+    } else {
+      setError('Please select a shipping address.');
+      return;
+    }
+
+    const addressError = validateDeliveryAddress(shippingAddress);
+    if (addressError) {
+      setError(addressError);
+      return;
+    }
+
+    const customerEmail = form.email.trim() || user?.email || '';
+    if (!customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      setError('Enter a valid email address for order confirmation.');
+      return;
+    }
 
     if (paymentMethod !== 'cod') {
       setError(
@@ -127,39 +121,22 @@ export default function CheckoutPage() {
       return;
     }
 
-    let shippingAddress;
-    if (useNewAddress || !selectedAddressId) {
-      const validationMsg = validateNewAddress();
-      if (validationMsg) {
-        setError(validationMsg);
-        return;
-      }
-      shippingAddress = {
-        fullName: form.fullName.trim(),
-        phone: form.phone.trim(),
-        line1: form.line1.trim(),
-        line2: form.line2.trim(),
-        city: form.city.trim(),
-        state: form.state,
-        pincode: form.pincode.trim(),
-      };
-      if (form.saveForFuture) {
-        await saveAddress({ ...shippingAddress, label: 'Home', isDefault: addresses.length === 0 });
-      }
-    } else {
-      const saved = addresses.find((a) => a.id === selectedAddressId);
-      if (!saved) {
-        setError('Please select a shipping address.');
-        return;
-      }
-      shippingAddress = saved;
-    }
-
     setSubmitting(true);
     try {
+      if (useNewAddress && user?.uid && form.saveForFuture) {
+        await saveAddress({
+          ...shippingAddress,
+          ...(editingAddressId ? { id: editingAddressId } : {}),
+          label: 'Home',
+          isDefault:
+            addresses.find((address) => address.id === editingAddressId)?.isDefault ||
+            addresses.length === 0,
+        });
+      }
+
       const created = await placeOrder({
         customerName: shippingAddress.fullName,
-        customerEmail: form.email.trim() || user?.email || 'guest@tellowpickles.in',
+        customerEmail,
         customerPhone: shippingAddress.phone,
         shippingAddress,
         items: items.map((i) => ({
@@ -220,7 +197,7 @@ export default function CheckoutPage() {
           )}
 
           {/* 1. Shipping Address */}
-          <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-5">
+          <div className="bg-white rounded-2xl border border-[#E7DEC9] p-4 sm:p-6 space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <MapPin className="w-5 h-5 text-[#C89B3C]" />
@@ -228,10 +205,34 @@ export default function CheckoutPage() {
                   1. Delivery Address
                 </h2>
               </div>
-              {addresses.length > 0 && (
+              {savedAddresses.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setUseNewAddress((v) => !v)}
+                  onClick={() => {
+                    if (useNewAddress) {
+                      const defaultAddress =
+                        savedAddresses.find((address) => address.isDefault) || savedAddresses[0];
+                      setSelectedAddressId((current) => current || defaultAddress.id);
+                      setUseNewAddress(false);
+                    } else {
+                      setUseNewAddress(true);
+                      setEditingAddressId('');
+                      setForm((current) => ({
+                        ...current,
+                        fullName: profile?.name || '',
+                        phone: profile?.phone || '',
+                        houseBuilding: '',
+                        houseNumber: '',
+                        streetLocality: '',
+                        postOffice: '',
+                        district: '',
+                        state: '',
+                        pincode: '',
+                        landmark: '',
+                        saveForFuture: false,
+                      }));
+                    }
+                  }}
                   className="inline-flex items-center gap-1 text-xs font-bold text-[#3B2314] hover:text-[#A67C24] cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -240,9 +241,10 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            {!useNewAddress && addresses.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {addresses.map((addr) => {
+            {!useNewAddress && savedAddresses.length > 0 ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {savedAddresses.map((addr) => {
                   const active = selectedAddressId === addr.id;
                   return (
                     <label
@@ -270,17 +272,38 @@ export default function CheckoutPage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-[#4A443F]">{addr.line1}</p>
-                          {addr.line2 && <p className="text-[#4A443F]">{addr.line2}</p>}
-                          <p className="text-[#4A443F]">
-                            {addr.city}, {addr.state} — <strong>{addr.pincode}</strong>
-                          </p>
+                          {formatDeliveryAddressLines(addr).map((line, index) => (
+                            <p key={`${addr.id}-${index}`} className="text-[#4A443F]">{line}</p>
+                          ))}
                           <p className="text-[#3B2314] font-medium">Phone: {addr.phone}</p>
+                          {validateDeliveryAddress(addr) && (
+                            <p className="pt-1 text-amber-800 font-semibold">
+                              This saved address needs updating before checkout.
+                            </p>
+                          )}
                         </div>
                       </div>
                     </label>
                   );
-                })}
+                  })}
+                </div>
+                <button
+                  type="button"
+                  disabled={!selectedSavedAddress}
+                  onClick={() => {
+                    if (!selectedSavedAddress) return;
+                    setForm((current) => ({
+                      ...current,
+                      ...normalizeDeliveryAddress(selectedSavedAddress),
+                      saveForFuture: true,
+                    }));
+                    setEditingAddressId(selectedSavedAddress.id);
+                    setUseNewAddress(true);
+                  }}
+                  className="px-4 py-2 rounded-xl border border-[#E0D4BE] text-xs font-bold text-[#3B2314] disabled:opacity-50 cursor-pointer"
+                >
+                  Edit Selected Address
+                </button>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -307,6 +330,7 @@ export default function CheckoutPage() {
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="+91 98470 00000"
+                    autoComplete="tel"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
                   />
                 </div>
@@ -323,41 +347,69 @@ export default function CheckoutPage() {
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
                   />
                 </div>
-                <div className="sm:col-span-2">
+                <div>
                   <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
-                    House / Flat No., Building &amp; Street *
+                    House / Building Name *
                   </label>
                   <input
                     type="text"
                     required
-                    value={form.line1}
-                    onChange={(e) => setForm({ ...form, line1: e.target.value })}
-                    placeholder="42, Palm Grove Residency, MG Road"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
-                    Landmark / Area (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.line2}
-                    onChange={(e) => setForm({ ...form, line2: e.target.value })}
-                    placeholder="Near Metro Station"
+                    autoComplete="address-line1"
+                    value={form.houseBuilding}
+                    onChange={(e) => setForm({ ...form, houseBuilding: e.target.value })}
+                    placeholder="Palm Grove Residency"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
-                    City *
+                    House Number (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.houseNumber}
+                    onChange={(e) => setForm({ ...form, houseNumber: e.target.value })}
+                    placeholder="42"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                    Street / Locality *
                   </label>
                   <input
                     type="text"
                     required
-                    value={form.city}
-                    onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    placeholder="Kochi"
+                    autoComplete="address-line2"
+                    value={form.streetLocality}
+                    onChange={(e) => setForm({ ...form, streetLocality: e.target.value })}
+                    placeholder="100 Feet Road, Indiranagar"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                    Post Office *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.postOffice}
+                    onChange={(e) => setForm({ ...form, postOffice: e.target.value })}
+                    placeholder="Indiranagar"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                    District *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.district}
+                    onChange={(e) => setForm({ ...form, district: e.target.value })}
+                    placeholder="Bengaluru Urban"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
                   />
                 </div>
@@ -366,10 +418,12 @@ export default function CheckoutPage() {
                     State *
                   </label>
                   <select
+                    required
                     value={form.state}
                     onChange={(e) => setForm({ ...form, state: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
                   >
+                    <option value="">Select State</option>
                     {INDIAN_STATES.map((st) => (
                       <option key={st} value={st}>
                         {st}
@@ -379,20 +433,49 @@ export default function CheckoutPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
-                    6-Digit Pincode *
+                    PIN Code *
                   </label>
                   <input
                     type="text"
                     required
                     maxLength={6}
+                    inputMode="numeric"
                     value={form.pincode}
                     onChange={(e) =>
-                      setForm({ ...form, pincode: e.target.value.replace(/\D/g, '') })
+                      setForm({
+                        ...form,
+                        pincode: e.target.value.replace(/\D/g, '').slice(0, 6),
+                      })
                     }
                     placeholder="682036"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
                   />
                 </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                    Landmark (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.landmark}
+                    onChange={(e) => setForm({ ...form, landmark: e.target.value })}
+                    placeholder="Near Metro Station"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                  />
+                </div>
+                {user?.uid && (
+                  <label className="sm:col-span-2 flex items-center gap-2 text-xs font-medium text-[#3B2314]">
+                    <input
+                      type="checkbox"
+                      checked={form.saveForFuture}
+                      onChange={(e) =>
+                        setForm({ ...form, saveForFuture: e.target.checked })
+                      }
+                      className="w-4 h-4 accent-[#3B2314]"
+                    />
+                    Save this address for future orders
+                  </label>
+                )}
               </div>
             )}
           </div>
@@ -480,10 +563,11 @@ export default function CheckoutPage() {
             <div className="space-y-3 max-h-64 overflow-y-auto pr-1 divide-y divide-[#F1E9DC]">
               {items.map((item) => (
                 <div key={item.key} className="pt-3 first:pt-0 flex items-center gap-3">
-                  <img
+                  <OptimizedImage
                     src={item.image}
                     alt={item.name}
-                    className="w-12 h-12 rounded-lg object-cover border border-[#E7DEC9] shrink-0"
+                    fit="contain"
+                    containerClassName="w-12 h-12 rounded-lg border border-[#E7DEC9] shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-[#1E1C1A] truncate">{item.name}</p>
@@ -496,6 +580,27 @@ export default function CheckoutPage() {
                   </span>
                 </div>
               ))}
+            </div>
+
+            <div className="rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] p-4 text-xs space-y-1">
+              <p className="font-bold uppercase tracking-wider text-[#3B2314]">
+                Delivery Address Confirmation
+              </p>
+              {addressToReview ? (
+                <>
+                  <p className="font-semibold text-[#1E1C1A]">
+                    {addressToReview.fullName || 'Recipient name'}
+                  </p>
+                  {formatDeliveryAddressLines(addressToReview).map((line, index) => (
+                    <p key={`review-address-${index}`} className="text-[#4A443F]">{line}</p>
+                  ))}
+                  {addressToReview.phone && (
+                    <p className="text-[#3B2314]">Mobile: {addressToReview.phone}</p>
+                  )}
+                </>
+              ) : (
+                <p className="text-[#4A443F]">Enter a delivery address to review it here.</p>
+              )}
             </div>
 
             <div className="border-t border-[#F1E9DC] pt-4 space-y-2.5 text-sm">

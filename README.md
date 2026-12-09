@@ -55,6 +55,12 @@ When `.env` does not contain Firebase credentials, the application automatically
    ```
 7. Grant Admin access to your authorized user UID by creating a document in Firestore at `admins/{YOUR_AUTH_UID}` (or setting the `admin: true` custom claim via Firebase Admin SDK).
 
+### Optional Order-Shipped Notifications
+
+Set `VITE_ORDER_SHIPPED_NOTIFICATION_URL` to an HTTPS backend endpoint to send a notification when an admin saves an order as shipped. The app sends a `POST` request with a Firebase ID token in the `Authorization` header and an `Idempotency-Key` header. The JSON body contains `event: "order_shipped"`, `orderId`, `courierCompany`, `trackingNumber`, and `shipmentDate`.
+
+The endpoint must verify the Firebase token and admin privileges, retrieve the order/customer contact securely by `orderId`, and send the configured email or SMS. It should deduplicate requests by the idempotency key. No notification is sent when the endpoint URL is unset; do not put notification-provider secrets in frontend environment variables.
+
 ---
 
 ## Free-Tier Deployment

@@ -56,8 +56,6 @@ export async function createProductInFirestore(productData) {
   const payload = {
     ...productData,
     slug: productData.slug || slugify(productData.name),
-    rating: productData.rating ?? 4.8,
-    reviewCount: productData.reviewCount ?? 0,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };

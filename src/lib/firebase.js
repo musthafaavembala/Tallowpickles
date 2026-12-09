@@ -18,6 +18,9 @@ export const isFirebaseConfigured = Boolean(
     firebaseConfig.projectId &&
     firebaseConfig.appId
 );
+export const isFirebaseStorageConfigured = Boolean(
+  isFirebaseConfigured && firebaseConfig.storageBucket
+);
 
 let app = null;
 let auth = null;

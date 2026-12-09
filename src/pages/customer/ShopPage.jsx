@@ -64,9 +64,6 @@ export default function ShopPage({ forcedCategorySlug = null }) {
       case 'price-desc':
         list.sort((a, b) => getStartingPrice(b) - getStartingPrice(a));
         break;
-      case 'rating':
-        list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-        break;
       case 'bestselling':
         list.sort((a, b) => (b.bestSeller ? 1 : 0) - (a.bestSeller ? 1 : 0));
         break;
@@ -136,7 +133,7 @@ export default function ShopPage({ forcedCategorySlug = null }) {
 
         {/* Product Grid */}
         {loadingProducts ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="h-96 rounded-2xl skeleton-shimmer" />
             ))}
@@ -150,7 +147,7 @@ export default function ShopPage({ forcedCategorySlug = null }) {
             onAction={clearFilters}
           />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
