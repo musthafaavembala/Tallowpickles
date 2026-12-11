@@ -7,7 +7,7 @@ import {
   sendPasswordResetEmail,
   updateProfile,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, authPersistenceReady, db, isFirebaseConfigured } from '../lib/firebase';
 
 export async function registerCustomerFirebase({ name, email, password, phone }) {
@@ -69,7 +69,7 @@ export async function fetchUserProfile(uid) {
 
 export async function updateUserProfileData(uid, data) {
   if (!isFirebaseConfigured || !db || !uid) return;
-  await updateDoc(doc(db, 'users', uid), data);
+  await setDoc(doc(db, 'users', uid), data, { merge: true });
 }
 
 export async function verifyAdminAccess(user) {

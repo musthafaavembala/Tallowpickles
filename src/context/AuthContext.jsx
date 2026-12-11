@@ -45,114 +45,113 @@ export function AuthProvider({ children }) {
     const restoreAuthState = async () => {
       try {
         await authPersistenceReady;
+      } catch (error) {
         if (!active) return;
+        addToast(error.message || 'Could not initialize persistent sign-in.', 'error');
+      }
+      if (!active) return;
 
-        unsubscribe = onAuthStateChanged(
-          auth,
-          async (firebaseUser) => {
-            setAuthLoading(true);
-            setIsAdmin(false);
-            setIsGoogleUser(false);
-            setUser(firebaseUser);
-            setProfile(null);
-            setWishlist([]);
-            setAddresses([]);
-            if (firebaseUser) {
-              let tokenResult;
-              try {
-                tokenResult = await firebaseUser.getIdTokenResult();
-              } catch (error) {
-                if (INVALID_SESSION_ERROR_CODES.has(error.code)) {
-                  try {
-                    await logoutFirebase();
-                  } catch (signOutError) {
-                    addToast(
-                      signOutError.message || 'Could not clear the expired sign-in session.',
-                      'error'
-                    );
-                  }
-                  setUser(null);
-                  setProfile(null);
-                  setWishlist([]);
-                  setAddresses([]);
-                  setAuthLoading(false);
-                  addToast('Your sign-in session is no longer valid. Please sign in again.', 'info');
-                  return;
+      unsubscribe = onAuthStateChanged(
+        auth,
+        async (firebaseUser) => {
+          setAuthLoading(true);
+          setIsAdmin(false);
+          setIsGoogleUser(false);
+          setUser(firebaseUser);
+          setProfile(null);
+          setWishlist([]);
+          setAddresses([]);
+          if (firebaseUser) {
+            let tokenResult;
+            try {
+              tokenResult = await firebaseUser.getIdTokenResult();
+            } catch (error) {
+              if (INVALID_SESSION_ERROR_CODES.has(error.code)) {
+                try {
+                  await logoutFirebase();
+                } catch (signOutError) {
+                  addToast(
+                    signOutError.message || 'Could not clear the expired sign-in session.',
+                    'error'
+                  );
                 }
-
-                setProfile({
-                  name: firebaseUser.displayName || 'Customer',
-                  email: firebaseUser.email,
-                  phone: '',
-                });
-                setIsGoogleUser(
-                  firebaseUser.providerData.some(
-                    (provider) => provider.providerId === 'google.com'
-                  )
-                );
+                setUser(null);
+                setProfile(null);
+                setWishlist([]);
+                setAddresses([]);
                 setAuthLoading(false);
-                addToast(
-                  'Your saved sign-in could not be verified. Check your connection and try again.',
-                  'error'
-                );
+                addToast('Your sign-in session is no longer valid. Please sign in again.', 'info');
                 return;
               }
 
+              setProfile({
+                name: firebaseUser.displayName || 'Customer',
+                email: firebaseUser.email,
+                phone: '',
+              });
               setIsGoogleUser(
-                tokenResult?.claims?.firebase?.sign_in_provider === 'google.com'
+                firebaseUser.providerData.some(
+                  (provider) => provider.providerId === 'google.com'
+                )
               );
-              try {
-                const [userDoc, adminStatus] = await Promise.all([
-                  fetchUserProfile(firebaseUser.uid),
-                  verifyAdminAccess(firebaseUser),
-                ]);
-                setProfile(
-                  userDoc || {
-                    name: firebaseUser.displayName || 'Customer',
-                    email: firebaseUser.email,
-                    phone: '',
-                  }
-                );
-                setWishlist(userDoc?.wishlist || []);
-                setAddresses(userDoc?.addresses || []);
-                setIsAdmin(adminStatus);
-              } catch (error) {
-                setIsAdmin(false);
-                setProfile({
+              setAuthLoading(false);
+              addToast(
+                'Your saved sign-in could not be verified. Check your connection and try again.',
+                'error'
+              );
+              return;
+            }
+
+            setIsGoogleUser(
+              tokenResult?.claims?.firebase?.sign_in_provider === 'google.com'
+            );
+            try {
+              const [userDoc, adminStatus] = await Promise.all([
+                fetchUserProfile(firebaseUser.uid),
+                verifyAdminAccess(firebaseUser),
+              ]);
+              setProfile(
+                userDoc || {
                   name: firebaseUser.displayName || 'Customer',
                   email: firebaseUser.email,
                   phone: '',
-                });
-                setWishlist([]);
-                setAddresses([]);
-                addToast(
-                  error.message || 'Could not restore your customer profile.',
-                  'error'
-                );
-              }
-            } else {
-              setProfile(null);
+                }
+              );
+              setWishlist(userDoc?.wishlist || []);
+              setAddresses(userDoc?.addresses || []);
+              setIsAdmin(adminStatus);
+            } catch (error) {
+              setIsAdmin(false);
+              setProfile({
+                name: firebaseUser.displayName || 'Customer',
+                email: firebaseUser.email,
+                phone: '',
+              });
               setWishlist([]);
               setAddresses([]);
+              addToast(
+                error.message || 'Could not restore your customer profile.',
+                'error'
+              );
             }
-            setAuthLoading(false);
-          },
-          (error) => {
-            setUser(null);
+          } else {
             setProfile(null);
-            setIsAdmin(false);
-            setIsGoogleUser(false);
             setWishlist([]);
             setAddresses([]);
-            setAuthLoading(false);
-            addToast(error.message || 'Could not restore your sign-in session.', 'error');
           }
-        );
-      } catch (error) {
-        if (!active) return;
-        setAuthLoading(false);
-        addToast(error.message || 'Could not initialize persistent sign-in.', 'error');
-      }
+          setAuthLoading(false);
+        },
+        (error) => {
+          setUser(null);
+          setProfile(null);
+          setIsAdmin(false);
+          setIsGoogleUser(false);
+          setWishlist([]);
+          setAddresses([]);
+          setAuthLoading(false);
+          addToast(error.message || 'Could not restore your sign-in session.', 'error');
+        }
+      );
     };
 
     restoreAuthState();
@@ -264,6 +263,8 @@ export function AuthProvider({ children }) {
     setProfile(null);
     setIsAdmin(false);
     setIsGoogleUser(false);
+    setWishlist([]);
+    setAddresses([]);
     addToast('Signed out successfully', 'info');
   }, [addToast]);
 
