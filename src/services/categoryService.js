@@ -2,7 +2,7 @@ import {
   collection,
   doc,
   addDoc,
-  updateDoc,
+  setDoc,
   deleteDoc,
   onSnapshot,
   query,
@@ -46,7 +46,7 @@ export async function updateCategoryInFirestore(categoryId, updates) {
   if (!isFirebaseConfigured || !db) {
     throw new Error('Firebase is not configured.');
   }
-  await updateDoc(doc(db, COLLECTION, categoryId), updates);
+  await setDoc(doc(db, COLLECTION, categoryId), updates, { merge: true });
 }
 
 export async function deleteCategoryInFirestore(categoryId) {

@@ -27,10 +27,10 @@ import {
 export default function CheckoutPage() {
   const { items: cartItems, clearCart } = useCart();
   const { user, profile, addresses, saveAddress } = useAuth();
-  const { settings, products, loadingProducts } = useStore();
+  const { settings, publishedProducts, loadingProducts } = useStore();
   const savedAddresses = user?.uid ? addresses : [];
   const checkoutItems = cartItems.map((item) => {
-    const product = products.find((candidate) => candidate.id === item.productId);
+    const product = publishedProducts.find((candidate) => candidate.id === item.productId);
     const selectedWeight = product?.weights?.find((weight) => weight.weight === item.weight);
     const currentPrice = Number(selectedWeight?.price);
     const stockIsConfigured =

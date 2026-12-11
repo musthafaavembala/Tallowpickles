@@ -49,8 +49,9 @@ export function StoreProvider({ children }) {
   const { user, isAdmin } = useAuth();
   const { addToast } = useCart();
 
-  const [products, setProducts] = useState(isFirebaseConfigured ? [] : INITIAL_PRODUCTS);
-  const [categories, setCategories] = useState(isFirebaseConfigured ? [] : INITIAL_CATEGORIES);
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [categories, setCategories] = useState(INITIAL_CATEGORIES);
+  const [hasFirestoreProducts, setHasFirestoreProducts] = useState(false);
   const [orders, setOrders] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [settings, setSettings] = useState(INITIAL_SETTINGS);
@@ -63,22 +64,41 @@ export function StoreProvider({ children }) {
     const unsubProducts = isAdmin
       ? subscribeToAllProducts(
           (items) => {
-            setProducts(filterCatalogProducts(items));
+            const firestoreProducts = filterCatalogProducts(items);
+            setHasFirestoreProducts(firestoreProducts.length > 0);
+            setProducts(firestoreProducts);
             setLoadingProducts(false);
           },
-          () => setLoadingProducts(false)
+          () => {
+            setHasFirestoreProducts(false);
+            setProducts([]);
+            setLoadingProducts(false);
+          }
         )
       : subscribeToPublishedProducts(
           (items) => {
-            setProducts(filterCatalogProducts(items));
+            const firestoreProducts = filterCatalogProducts(items);
+            const hasItems = firestoreProducts.length > 0;
+            setHasFirestoreProducts(hasItems);
+            setProducts(hasItems ? firestoreProducts : INITIAL_PRODUCTS);
             setLoadingProducts(false);
           },
-          () => setLoadingProducts(false)
+          () => {
+            setHasFirestoreProducts(false);
+            setProducts(INITIAL_PRODUCTS);
+            setLoadingProducts(false);
+          }
         );
 
-    const unsubCategories = subscribeToCategories((items) => {
-      setCategories(filterCatalogCategories(items));
-    });
+    const unsubCategories = subscribeToCategories(
+      (items) => {
+        const firestoreCategories = filterCatalogCategories(items);
+        setCategories(firestoreCategories.length > 0 ? firestoreCategories : INITIAL_CATEGORIES);
+      },
+      () => {
+        setCategories(INITIAL_CATEGORIES);
+      }
+    );
 
     const unsubSettings = subscribeToSettings((data) => {
       setSettings((prev) => ({
@@ -117,11 +137,13 @@ export function StoreProvider({ children }) {
     };
   }, [isAdmin, user?.uid]);
 
-  // Customer storefront ALWAYS displays only published products
-  const publishedProducts = useMemo(
-    () => products.filter((p) => p.published === true),
-    [products]
-  );
+  // Customer storefront displays published Firestore products, or canonical local catalog until Firestore is seeded
+  const publishedProducts = useMemo(() => {
+    if (isFirebaseConfigured && !hasFirestoreProducts && !loadingProducts) {
+      return INITIAL_PRODUCTS;
+    }
+    return products.filter((p) => p.published === true);
+  }, [hasFirestoreProducts, loadingProducts, products]);
 
   // Product Actions (Admin)
   const addProduct = useCallback(
@@ -355,6 +377,29 @@ export function StoreProvider({ children }) {
     [addToast, orders]
   );
 
+  const seedCanonicalCatalog = useCallback(async () => {
+    if (!isFirebaseConfigured) return;
+    for (const category of INITIAL_CATEGORIES) {
+      if (!categories.some((c) => c.name === category.name && !c.id.startsWith('cat-'))) {
+        await createCategoryInFirestore({
+          name: category.name,
+          slug: category.slug,
+          description: category.description || '',
+          image: category.image,
+          active: true,
+          sortOrder: category.sortOrder || 1,
+        });
+      }
+    }
+    for (const product of INITIAL_PRODUCTS) {
+      if (!products.some((p) => p.name === product.name)) {
+        const { id: _unusedId, ...productPayload } = product;
+        await createProductInFirestore(productPayload);
+      }
+    }
+    addToast('TALLOW products and categories initialized in Firestore.');
+  }, [addToast, categories, products]);
+
   // Store Settings (Admin)
   const updateSettings = useCallback(
     async (nextSettings) => {
@@ -390,6 +435,8 @@ export function StoreProvider({ children }) {
       updateOrderStatus,
       updateOrderTracking,
       updateSettings,
+      seedCanonicalCatalog,
+      hasFirestoreProducts,
     }),
     [
       products,
@@ -409,6 +456,8 @@ export function StoreProvider({ children }) {
       updateOrderStatus,
       updateOrderTracking,
       updateSettings,
+      seedCanonicalCatalog,
+      hasFirestoreProducts,
     ]
   );
 

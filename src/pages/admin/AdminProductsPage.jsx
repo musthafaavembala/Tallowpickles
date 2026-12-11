@@ -15,13 +15,34 @@ import { formatCurrency, getStartingPrice, getTotalStock } from '../../utils/for
 import OptimizedImage from '../../components/common/OptimizedImage';
 import { getPrimaryProductImage } from '../../utils/productImages';
 
+import { isFirebaseConfigured } from '../../lib/firebase';
+
 export default function AdminProductsPage() {
-  const { products, categories, toggleProductPublish, updateProduct, deleteProduct } =
-    useStore();
+  const {
+    products,
+    categories,
+    toggleProductPublish,
+    updateProduct,
+    deleteProduct,
+    seedCanonicalCatalog,
+  } = useStore();
 
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('all');
   const [error, setError] = useState('');
+  const [seeding, setSeeding] = useState(false);
+
+  const handleSeedCatalog = async () => {
+    setError('');
+    setSeeding(true);
+    try {
+      await seedCanonicalCatalog();
+    } catch (seedError) {
+      setError(seedError.message || 'Could not initialize catalog in Firestore.');
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const filtered = products.filter((p) => {
     const matchCat = catFilter === 'all' || p.category === catFilter;
@@ -66,6 +87,26 @@ export default function AdminProductsPage() {
       {error && (
         <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800">
           {error}
+        </div>
+      )}
+
+      {isFirebaseConfigured && products.length === 0 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-amber-950">
+            <p className="font-bold">Firestore catalog is empty</p>
+            <p className="mt-0.5 text-amber-900">
+              Your storefront is displaying the default Beef, Chicken, and Toona Fish Pickle catalog.
+              Sync them to Firestore to edit stock, availability, or publish status from Admin.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={seeding}
+            onClick={handleSeedCatalog}
+            className="px-4 py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-xs font-bold hover:bg-[#285A3F] disabled:opacity-60 shrink-0 cursor-pointer"
+          >
+            {seeding ? 'Syncing...' : 'Sync Default Catalog to Firestore'}
+          </button>
         </div>
       )}
 
