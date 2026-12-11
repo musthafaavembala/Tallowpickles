@@ -148,8 +148,8 @@ export default function AccountPage() {
                   onClick={() => switchTab(item.id)}
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#3B2314] text-[#FAF6F0]'
-                      : 'bg-white border border-[#E7DEC9] text-[#3B2314] hover:bg-[#F1E9DC]'
+                      ? 'bg-[#174332] text-[#FAF6F0]'
+                      : 'bg-white border border-[#E7DEC9] text-[#174332] hover:bg-[#F1E9DC]'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -160,7 +160,7 @@ export default function AccountPage() {
 
             <Link
               to="/my-orders"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E7DEC9] text-[#3B2314] hover:bg-[#F1E9DC] text-xs sm:text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E7DEC9] text-[#174332] hover:bg-[#F1E9DC] text-xs sm:text-sm font-semibold transition-colors"
             >
               <Package className="w-4 h-4" />
               My Orders ({myOrders.length})
@@ -178,7 +178,7 @@ export default function AccountPage() {
           ) : (
             <Link
               to="/login"
-              className="px-4 py-2 rounded-xl bg-[#C89B3C] text-[#1E1C1A] text-xs font-bold"
+              className="px-4 py-2 rounded-xl bg-[#C89B3C] text-[#17251D] text-xs font-bold"
             >
               Sign In / Register
             </Link>
@@ -189,42 +189,42 @@ export default function AccountPage() {
         {tab === 'profile' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4">
-              <h2 className="font-display text-2xl font-bold text-[#3B2314]">
+              <h2 className="font-display text-2xl font-bold text-[#174332]">
                 Personal Details
               </h2>
               {user ? (
                 <div className="space-y-3 text-sm">
                   <div>
-                    <p className="text-xs text-[#4A443F]">Full Name</p>
-                    <p className="font-semibold text-[#1E1C1A]">
+                    <p className="text-xs text-[#46534A]">Full Name</p>
+                    <p className="font-semibold text-[#17251D]">
                       {profile?.name || user.displayName || '—'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#4A443F]">Email</p>
-                    <p className="font-semibold text-[#1E1C1A]">{user.email}</p>
+                    <p className="text-xs text-[#46534A]">Email</p>
+                    <p className="font-semibold text-[#17251D]">{user.email}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#4A443F]">Phone</p>
-                    <p className="font-semibold text-[#1E1C1A]">{profile?.phone || 'Not added'}</p>
+                    <p className="text-xs text-[#46534A]">Phone</p>
+                    <p className="font-semibold text-[#17251D]">{profile?.phone || 'Not added'}</p>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-sm text-[#4A443F]">
+                  <p className="text-sm text-[#46534A]">
                     Sign in to save your profile, delivery addresses, and order history across
                     devices.
                   </p>
                   <div className="flex gap-3">
                     <Link
                       to="/login"
-                      className="px-5 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-xs font-bold"
+                      className="px-5 py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-xs font-bold"
                     >
                       Customer Login
                     </Link>
                     <Link
                       to="/register"
-                      className="px-5 py-2.5 rounded-xl border border-[#3B2314] text-[#3B2314] text-xs font-bold"
+                      className="px-5 py-2.5 rounded-xl border border-[#174332] text-[#174332] text-xs font-bold"
                     >
                       Register
                     </Link>
@@ -234,7 +234,7 @@ export default function AccountPage() {
             </div>
 
             <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4">
-              <h2 className="font-display text-2xl font-bold text-[#3B2314]">
+              <h2 className="font-display text-2xl font-bold text-[#174332]">
                 Quick Shortcuts
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -243,8 +243,8 @@ export default function AccountPage() {
                   className="p-4 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] hover:border-[#C89B3C] transition-colors"
                 >
                   <Package className="w-5 h-5 text-[#C89B3C] mb-2" />
-                  <p className="font-bold text-sm text-[#1E1C1A]">Track Orders</p>
-                  <p className="text-xs text-[#4A443F] mt-0.5">Live delivery status</p>
+                  <p className="font-bold text-sm text-[#17251D]">Track Orders</p>
+                  <p className="text-xs text-[#46534A] mt-0.5">Live delivery status</p>
                 </Link>
                 <button
                   type="button"
@@ -252,8 +252,8 @@ export default function AccountPage() {
                   className="text-left p-4 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] hover:border-[#C89B3C] transition-colors cursor-pointer"
                 >
                   <MapPin className="w-5 h-5 text-[#C89B3C] mb-2" />
-                  <p className="font-bold text-sm text-[#1E1C1A]">Manage Addresses</p>
-                  <p className="text-xs text-[#4A443F] mt-0.5">{addresses.length} saved</p>
+                  <p className="font-bold text-sm text-[#17251D]">Manage Addresses</p>
+                  <p className="text-xs text-[#46534A] mt-0.5">{addresses.length} saved</p>
                 </button>
               </div>
             </div>
@@ -264,7 +264,7 @@ export default function AccountPage() {
         {tab === 'addresses' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl font-bold text-[#1E1C1A]">
+              <h2 className="font-display text-2xl font-bold text-[#17251D]">
                 Saved Delivery Addresses
               </h2>
               <button
@@ -281,7 +281,7 @@ export default function AccountPage() {
                     setShowAddrForm(true);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-xs font-bold cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 {showAddrForm ? 'Cancel' : 'Add Address'}
@@ -299,7 +299,7 @@ export default function AccountPage() {
                   </div>
                 )}
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     Address Label
                   </label>
                   <input
@@ -311,7 +311,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     Full Name *
                   </label>
                   <input
@@ -324,7 +324,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     Phone Number *
                   </label>
                   <input
@@ -337,7 +337,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     House / Building Name *
                   </label>
                   <input
@@ -350,7 +350,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     House Number (Optional)
                   </label>
                   <input
@@ -361,7 +361,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     Street / Locality *
                   </label>
                   <input
@@ -374,7 +374,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     Post Office *
                   </label>
                   <input
@@ -386,7 +386,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     District *
                   </label>
                   <input
@@ -398,7 +398,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     State *
                   </label>
                   <select
@@ -414,7 +414,7 @@ export default function AccountPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     PIN Code *
                   </label>
                   <input
@@ -434,7 +434,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1">
                     Landmark (Optional)
                   </label>
                   <input
@@ -445,7 +445,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div className="sm:col-span-2 flex items-center justify-between pt-2">
-                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#3B2314]">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#174332]">
                     <input
                       type="checkbox"
                       checked={addrForm.isDefault}
@@ -455,7 +455,7 @@ export default function AccountPage() {
                   </label>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-xs font-bold cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-xs font-bold cursor-pointer"
                   >
                     {editingAddressId ? 'Update Address' : 'Save Address'}
                   </button>
@@ -478,8 +478,8 @@ export default function AccountPage() {
                   >
                     <div className="space-y-1 text-sm">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-[#1E1C1A]">{addr.fullName}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#FAF6F0] border border-[#E0D4BE] text-[10px] font-bold text-[#3B2314]">
+                        <span className="font-bold text-[#17251D]">{addr.fullName}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#FAF6F0] border border-[#E0D4BE] text-[10px] font-bold text-[#174332]">
                           {addr.label || 'Saved'}
                         </span>
                         {addr.isDefault && (
@@ -488,9 +488,9 @@ export default function AccountPage() {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#3B2314] font-medium">{addr.phone}</p>
+                      <p className="text-xs text-[#174332] font-medium">{addr.phone}</p>
                       {formatDeliveryAddressLines(addr).map((line, index) => (
-                        <p key={`${addr.id}-line-${index}`} className="text-[#4A443F]">
+                        <p key={`${addr.id}-line-${index}`} className="text-[#46534A]">
                           {line}
                         </p>
                       ))}
@@ -500,7 +500,7 @@ export default function AccountPage() {
                         <button
                           type="button"
                           onClick={() => editAddress(addr)}
-                          className="p-2 text-[#3B2314] hover:bg-[#FAF6F0] rounded-lg cursor-pointer"
+                          className="p-2 text-[#174332] hover:bg-[#FAF6F0] rounded-lg cursor-pointer"
                           aria-label="Edit address"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -518,7 +518,7 @@ export default function AccountPage() {
                         <button
                           type="button"
                           onClick={() => saveAddress({ ...addr, isDefault: true })}
-                          className="text-xs font-semibold text-[#3B2314] hover:underline cursor-pointer"
+                          className="text-xs font-semibold text-[#174332] hover:underline cursor-pointer"
                         >
                           Make Default
                         </button>
@@ -538,7 +538,7 @@ export default function AccountPage() {
               <EmptyState
                 icon={Heart}
                 title="Your wishlist is empty"
-                description="Tap the heart icon on any TELLOW pickle jar to save your favourites here."
+                description="Tap the heart icon on any TALLOW pickle jar to save your favourites here."
                 actionLabel="Browse Pickles"
                 actionTo="/shop"
               />

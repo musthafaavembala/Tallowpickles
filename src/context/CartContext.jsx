@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { getPrimaryProductImage } from '../utils/productImages';
+import { getCatalogProduct, isCatalogProduct } from '../utils/catalog';
+import { getProductVariant } from '../utils/productVariants';
 
 const CartContext = createContext(null);
 const CART_STORAGE_KEY = 'tellow_temp_cart_v1';
@@ -8,7 +10,30 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed)
+        ? parsed
+            .filter(
+              (item) =>
+                isCatalogProduct(item) &&
+                getProductVariant(item.name, item.weight) &&
+                Number.isInteger(Number(item.quantity)) &&
+                Number(item.quantity) > 0
+            )
+            .map((item) => {
+              const product = getCatalogProduct(item);
+              const variant = getProductVariant(product.name, item.weight);
+              return {
+                ...item,
+                name: product.name,
+                category: product.category,
+                slug: product.slug,
+                price: variant.price,
+                image: product.image,
+                maxStock: undefined,
+              };
+            })
+        : [];
     } catch {
       return [];
     }
@@ -39,8 +64,22 @@ export function CartProvider({ children }) {
 
   const addToCart = useCallback(
     (product, selectedWeightObj, quantity = 1) => {
-      if (!product || !selectedWeightObj) return;
-      if (!product.available || (Number(selectedWeightObj.stock) || 0) <= 0) {
+      if (!product || !selectedWeightObj || !isCatalogProduct(product)) return;
+      const variant = getProductVariant(product.name, selectedWeightObj.weight);
+      if (!variant) {
+        addToast('This product is not configured for purchase yet.', 'error');
+        return;
+      }
+      const stockIsConfigured =
+        selectedWeightObj.stock !== undefined &&
+        selectedWeightObj.stock !== null &&
+        selectedWeightObj.stock !== '';
+      const stock = stockIsConfigured ? Number(selectedWeightObj.stock) : null;
+      if (stockIsConfigured && (!Number.isSafeInteger(stock) || stock < 0)) {
+        addToast('This product has invalid stock information. Please contact TALLOW.', 'error');
+        return;
+      }
+      if (product.available === false || (stockIsConfigured && stock === 0)) {
         addToast('Selected pack is currently out of stock.', 'error');
         return;
       }
@@ -48,16 +87,18 @@ export function CartProvider({ children }) {
       setItems((prev) => {
         const key = `${product.id}__${selectedWeightObj.weight}`;
         const existing = prev.find((item) => item.key === key);
-        const maxStock = Number(selectedWeightObj.stock) || 99;
+        const maxStock = stockIsConfigured ? stock : undefined;
 
         if (existing) {
-          const nextQty = Math.min(existing.quantity + quantity, maxStock);
+          const nextQty = stockIsConfigured
+            ? Math.min(existing.quantity + quantity, maxStock)
+            : existing.quantity + quantity;
           return prev.map((item) =>
             item.key === key
               ? {
                   ...item,
                   quantity: nextQty,
-                  price: Number(selectedWeightObj.price),
+                  price: variant.price,
                   maxStock,
                 }
               : item
@@ -73,10 +114,9 @@ export function CartProvider({ children }) {
             name: product.name,
             category: product.category,
             weight: selectedWeightObj.weight,
-            price: Number(selectedWeightObj.price),
-            compareAtPrice: Number(selectedWeightObj.compareAtPrice || 0),
+            price: variant.price,
             image: getPrimaryProductImage(product),
-            quantity: Math.min(quantity, maxStock),
+            quantity: stockIsConfigured ? Math.min(quantity, maxStock) : quantity,
             maxStock,
           },
         ];
@@ -95,7 +135,12 @@ export function CartProvider({ children }) {
     setItems((prev) =>
       prev.map((item) =>
         item.key === key
-          ? { ...item, quantity: Math.min(quantity, item.maxStock || 99) }
+          ? {
+              ...item,
+              quantity: Number.isFinite(Number(item.maxStock)) && Number(item.maxStock) > 0
+                ? Math.min(quantity, Number(item.maxStock))
+                : quantity,
+            }
           : item
       )
     );

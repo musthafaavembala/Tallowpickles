@@ -16,6 +16,7 @@ import {
   Database,
 } from 'lucide-react';
 import TellowLogo from '../brand/TellowLogo';
+import BackButton from '../common/BackButton';
 import { useAuth } from '../../context/AuthContext';
 
 const ADMIN_NAV = [
@@ -42,12 +43,12 @@ export default function AdminLayout() {
   const navLinkStyle = ({ isActive }) =>
     `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
       isActive
-        ? 'bg-[#C89B3C] text-[#1E1C1A] font-semibold shadow-sm'
+        ? 'bg-[#C89B3C] text-[#17251D] font-semibold shadow-sm'
         : 'text-[#FAF6F0]/80 hover:bg-white/10 hover:text-[#FAF6F0]'
     }`;
 
   const SidebarContent = (
-    <div className="flex flex-col h-full bg-[#1E1C1A] text-[#FAF6F0] w-72">
+    <div className="flex flex-col h-full bg-[#17251D] text-[#FAF6F0] w-72">
       <div className="p-5 border-b border-white/10 flex items-center justify-between">
         <TellowLogo variant="dark" size="sm" to="/admin/dashboard" />
         <button
@@ -131,26 +132,27 @@ export default function AdminLayout() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-16 bg-white border-b border-[#E7DEC9] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
+            <BackButton className="shrink-0" />
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open admin menu"
-              className="lg:hidden p-2 -ml-2 rounded-xl text-[#3B2314] hover:bg-[#FAF6F0]"
+              className="lg:hidden p-2 -ml-2 rounded-xl text-[#174332] hover:bg-[#FAF6F0]"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#3B2314]">
-              TELLOW Admin Console
+            <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#174332]">
+              TALLOW Admin Console
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-xs text-[#4A443F]">
+            <span className="hidden sm:inline text-xs text-[#46534A]">
               {user?.email || 'Admin Session'}
             </span>
             <Link
               to="/admin/products/new"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-xs font-semibold hover:bg-[#5A3823] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#174332] text-[#FAF6F0] text-xs font-semibold hover:bg-[#285A3F] transition-colors"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Add Product</span>

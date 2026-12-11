@@ -15,11 +15,11 @@ export default function OptimizedImage({
   if (!src || error) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#F1E9DC] text-[#5A3823]/50 ${containerClassName} ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#F1E9DC] text-[#285A3F]/50 ${containerClassName} ${className}`}
       >
         <ImageOff className="w-7 h-7 mb-1.5 opacity-60" />
         <span className="text-[11px] font-medium tracking-wide uppercase">
-          TELLOW Jar
+          TALLOW Jar
         </span>
       </div>
     );

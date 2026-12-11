@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 
 export default function PageHeader({ title, subtitle, eyebrow, breadcrumbs = [] }) {
   return (
-    <section className="bg-[#3B2314] text-[#FAF6F0] py-10 sm:py-14 relative overflow-hidden">
+    <section className="bg-[#174332] text-[#FAF6F0] py-10 sm:py-14 relative overflow-hidden">
       <div
         className="absolute inset-0 opacity-10 pointer-events-none"
         style={{

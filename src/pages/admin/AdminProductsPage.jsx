@@ -47,16 +47,16 @@ export default function AdminProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-[#1E1C1A]">
+          <h1 className="font-display text-3xl font-bold text-[#17251D]">
             Manage Products
           </h1>
-          <p className="text-sm text-[#4A443F]">
+          <p className="text-sm text-[#46534A]">
             Only published products appear on the customer website. Changes reflect live.
           </p>
         </div>
         <Link
           to="/admin/products/new"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-sm font-semibold hover:bg-[#5A3823] w-fit"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-sm font-semibold hover:bg-[#285A3F] w-fit"
         >
           <PlusCircle className="w-4 h-4" />
           Add New Product
@@ -79,7 +79,7 @@ export default function AdminProductsPage() {
             placeholder="Search products..."
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
           />
-          <Search className="w-4 h-4 text-[#5A3823]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
         </div>
 
         <select
@@ -100,7 +100,7 @@ export default function AdminProductsPage() {
       <div className="bg-white rounded-2xl border border-[#E7DEC9] overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-[#FAF6F0] border-b border-[#E7DEC9] text-[#3B2314]">
+            <thead className="bg-[#FAF6F0] border-b border-[#E7DEC9] text-[#174332]">
               <tr>
                 <th className="p-4 font-bold">Product</th>
                 <th className="p-4 font-bold">Category</th>
@@ -123,20 +123,28 @@ export default function AdminProductsPage() {
                         containerClassName="w-12 h-12 rounded-xl border border-[#E7DEC9] shrink-0"
                       />
                       <div className="min-w-0">
-                        <p className="font-bold text-[#1E1C1A] truncate max-w-[220px]">
+                        <p className="font-bold text-[#17251D] truncate max-w-[220px]">
                           {product.name}
                         </p>
-                        <p className="text-[11px] text-[#4A443F]">
-                          {product.weights?.map((w) => w.weight).join(' / ')}
+                        <p className="text-[11px] text-[#46534A]">
+                          {product.weights?.length
+                            ? product.weights.map((w) => w.weight).join(' / ')
+                            : 'Pack options not configured'}
                         </p>
                       </div>
                     </div>
                   </td>
-                  <td className="p-4 font-medium text-[#3B2314]">{product.category}</td>
-                  <td className="p-4 font-bold text-[#1E1C1A]">
-                    {formatCurrency(getStartingPrice(product))}
+                  <td className="p-4 font-medium text-[#174332]">{product.category}</td>
+                  <td className="p-4 font-bold text-[#17251D]">
+                    {product.weights?.length
+                      ? formatCurrency(getStartingPrice(product))
+                      : 'Not configured'}
                   </td>
-                  <td className="p-4 font-semibold">{getTotalStock(product)} jars</td>
+                  <td className="p-4 font-semibold">
+                    {getTotalStock(product) === null
+                      ? 'Stock not configured'
+                      : `${getTotalStock(product)} jars`}
+                  </td>
                   <td className="p-4">
                     <button
                       type="button"
@@ -166,7 +174,7 @@ export default function AdminProductsPage() {
                       onClick={() => toggleProductPublish(product)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold cursor-pointer ${
                         product.published
-                          ? 'bg-[#3B2314] text-[#DFBA66]'
+                          ? 'bg-[#174332] text-[#DFBA66]'
                           : 'bg-stone-200 text-stone-700'
                       }`}
                     >
@@ -185,7 +193,7 @@ export default function AdminProductsPage() {
                     <div className="inline-flex items-center gap-2">
                       <Link
                         to={`/admin/products/edit/${product.id}`}
-                        className="p-2 rounded-lg border border-[#E0D4BE] text-[#3B2314] hover:bg-[#FAF6F0]"
+                        className="p-2 rounded-lg border border-[#E0D4BE] text-[#174332] hover:bg-[#FAF6F0]"
                         title="Edit product"
                       >
                         <Edit3 className="w-4 h-4" />
@@ -204,7 +212,7 @@ export default function AdminProductsPage() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-[#4A443F]">
+                  <td colSpan={7} className="p-8 text-center text-[#46534A]">
                     No products match your filter.
                   </td>
                 </tr>

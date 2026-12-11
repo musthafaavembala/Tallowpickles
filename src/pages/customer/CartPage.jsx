@@ -29,8 +29,8 @@ export default function CartPage() {
         {items.length === 0 ? (
           <EmptyState
             icon={ShoppingBag}
-            title="Your TELLOW cart is empty"
-            description="Discover our small-batch Beef, Chicken, and Coastal Fish pickles crafted with heritage spices."
+            title="Your TALLOW cart is empty"
+            description="Discover Beef, Chicken, and Toona Fish Pickle from the TALLOW collection."
             actionLabel="Explore Pickles"
             actionTo="/shop"
           />
@@ -40,7 +40,7 @@ export default function CartPage() {
             <div className="lg:col-span-8 space-y-4">
               {/* Free Shipping Progress */}
               <div className="bg-white rounded-2xl border border-[#E7DEC9] p-4 sm:p-5">
-                <div className="flex items-center gap-2.5 text-sm font-medium text-[#3B2314] mb-2.5">
+                <div className="flex items-center gap-2.5 text-sm font-medium text-[#174332] mb-2.5">
                   <Truck className="w-4 h-4 text-[#C89B3C]" />
                   {amountForFree === 0 ? (
                     <span>
@@ -85,11 +85,11 @@ export default function CartPage() {
                     </p>
                     <Link
                       to={`/product/${item.slug || item.productId}`}
-                      className="font-display text-lg sm:text-xl font-bold text-[#1E1C1A] hover:text-[#3B2314] block truncate"
+                      className="font-display text-lg sm:text-xl font-bold text-[#17251D] hover:text-[#174332] block truncate"
                     >
                       {item.name}
                     </Link>
-                    <p className="text-xs text-[#4A443F] mt-0.5">
+                    <p className="text-xs text-[#46534A] mt-0.5">
                       Pack Size: <strong>{item.weight}</strong> · Unit Price:{' '}
                       {formatCurrency(item.price)}
                     </p>
@@ -100,25 +100,25 @@ export default function CartPage() {
                           type="button"
                           onClick={() => updateQuantity(item.key, item.quantity - 1)}
                           aria-label="Decrease quantity"
-                          className="p-2 text-[#3B2314] hover:bg-white rounded-l-xl cursor-pointer"
+                          className="p-2 text-[#174332] hover:bg-white rounded-l-xl cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="px-3 text-sm font-bold text-[#1E1C1A]">
+                        <span className="px-3 text-sm font-bold text-[#17251D]">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.key, item.quantity + 1)}
                           aria-label="Increase quantity"
-                          className="p-2 text-[#3B2314] hover:bg-white rounded-r-xl cursor-pointer"
+                          className="p-2 text-[#174332] hover:bg-white rounded-r-xl cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
                       <div className="flex items-center gap-4">
-                        <span className="font-bold text-base sm:text-lg text-[#3B2314]">
+                        <span className="font-bold text-base sm:text-lg text-[#174332]">
                           {formatCurrency(item.price * item.quantity)}
                         </span>
                         <button
@@ -138,7 +138,7 @@ export default function CartPage() {
               <div className="flex justify-between items-center pt-2">
                 <Link
                   to="/shop"
-                  className="text-sm font-semibold text-[#3B2314] hover:text-[#A67C24]"
+                  className="text-sm font-semibold text-[#174332] hover:text-[#A67C24]"
                 >
                   ← Continue Shopping
                 </Link>
@@ -155,20 +155,20 @@ export default function CartPage() {
             {/* Order Summary */}
             <div className="lg:col-span-4">
               <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 sticky top-28 space-y-5">
-                <h2 className="font-display text-2xl font-bold text-[#1E1C1A]">
+                <h2 className="font-display text-2xl font-bold text-[#17251D]">
                   Order Summary
                 </h2>
 
                 <div className="space-y-3 text-sm border-b border-[#F1E9DC] pb-4">
-                  <div className="flex justify-between text-[#4A443F]">
+                  <div className="flex justify-between text-[#46534A]">
                     <span>Subtotal</span>
-                    <span className="font-semibold text-[#1E1C1A]">
+                    <span className="font-semibold text-[#17251D]">
                       {formatCurrency(subtotal)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[#4A443F]">
+                  <div className="flex justify-between text-[#46534A]">
                     <span>Estimated Shipping</span>
-                    <span className="font-semibold text-[#1E1C1A]">
+                    <span className="font-semibold text-[#17251D]">
                       {shippingCharge === 0 ? (
                         <span className="text-emerald-700">FREE</span>
                       ) : (
@@ -179,22 +179,22 @@ export default function CartPage() {
                 </div>
 
                 <div className="flex justify-between items-baseline">
-                  <span className="text-base font-bold text-[#1E1C1A]">Total</span>
-                  <span className="text-2xl font-bold text-[#3B2314]">
+                  <span className="text-base font-bold text-[#17251D]">Total</span>
+                  <span className="text-2xl font-bold text-[#174332]">
                     {formatCurrency(subtotal + shippingCharge)}
                   </span>
                 </div>
 
                 <Link
                   to="/checkout"
-                  className="w-full py-3.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] font-bold text-sm hover:bg-[#5A3823] transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3.5 rounded-xl bg-[#174332] text-[#FAF6F0] font-bold text-sm hover:bg-[#285A3F] transition-colors flex items-center justify-center gap-2"
                 >
                   <span>Proceed to Checkout</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
-                <p className="text-[11px] text-center text-[#4A443F]/75">
-                  Cash on Delivery available · Online Gateway (Razorpay/UPI) launching Phase 2
+                <p className="text-[11px] text-center text-[#46534A]/75">
+                  Choose COD or UPI in checkout and send your order through WhatsApp
                 </p>
               </div>
             </div>

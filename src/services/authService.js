@@ -6,12 +6,13 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db, isFirebaseConfigured } from '../lib/firebase';
+import { auth, authPersistenceReady, db, isFirebaseConfigured } from '../lib/firebase';
 
 export async function registerCustomerFirebase({ name, email, password, phone }) {
   if (!isFirebaseConfigured || !auth || !db) {
     throw new Error('Firebase is not configured.');
   }
+  await authPersistenceReady;
   const cred = await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(cred.user, { displayName: name });
   const profile = {
@@ -30,6 +31,7 @@ export async function loginFirebase(email, password) {
   if (!isFirebaseConfigured || !auth) {
     throw new Error('Firebase is not configured.');
   }
+  await authPersistenceReady;
   const cred = await signInWithEmailAndPassword(auth, email, password);
   return cred.user;
 }
@@ -58,7 +60,14 @@ export async function updateUserProfileData(uid, data) {
 }
 
 export async function verifyAdminAccess(user) {
-  if (!isFirebaseConfigured || !db || !user) return false;
+  if (
+    !isFirebaseConfigured ||
+    !db ||
+    !user ||
+    user.email?.trim().toLowerCase() !== 'tallowpickles@gmail.com'
+  ) {
+    return false;
+  }
   try {
     const tokenResult = await user.getIdTokenResult();
     if (tokenResult?.claims?.admin === true) return true;

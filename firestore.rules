@@ -7,7 +7,10 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && (
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'tallowpickles@gmail.com'
+        && (
         request.auth.token.admin == true ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
@@ -17,44 +20,15 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function hasValidDeliveryAddress(address) {
-      return address is map
-        && address.keys().hasAll([
-          'fullName',
-          'phone',
-          'houseBuilding',
-          'streetLocality',
-          'postOffice',
-          'district',
-          'state',
-          'pincode'
-        ])
-        && address.fullName is string
-        && address.fullName.size() > 0
-        && address.phone is string
-        && address.phone.matches('^[6-9][0-9]{9}$')
-        && address.houseBuilding is string
-        && address.houseBuilding.size() > 0
-        && address.streetLocality is string
-        && address.streetLocality.size() > 0
-        && address.postOffice is string
-        && address.postOffice.size() > 0
-        && address.district is string
-        && address.district.size() > 0
-        && address.state is string
-        && address.state.size() > 0
-        && address.pincode is string
-        && address.pincode.matches('^[1-9][0-9]{5}$')
-        && (!('houseNumber' in address) || address.houseNumber is string)
-        && (!('landmark' in address) || address.landmark is string);
-    }
-
     function hasValidOrderTracking(data) {
       return (!('courierCompany' in data)
           || data.courierCompany == ''
           || (data.courierCompany is string
             && data.courierCompany in ['DTDC', 'India Post', 'Professional', 'Other']))
-        && (!('trackingNumber' in data) || data.trackingNumber is string)
+        && (!('trackingNumber' in data)
+          || (data.trackingNumber is string && data.trackingNumber.size() <= 100))
+        && (!('courierNote' in data)
+          || (data.courierNote is string && data.courierNote.size() <= 1000))
         && (!('shipmentDate' in data)
           || data.shipmentDate == ''
           || (data.shipmentDate is string
@@ -105,18 +79,21 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Orders: Customers can create and read their own orders; only Admins can update order or courier data.
+    // Order creation is disabled; customer order requests are submitted through WhatsApp.
     match /orders/{orderId} {
-      allow create: if isSignedIn()
-        && request.resource.data.userId == request.auth.uid
-        && request.resource.data.orderStatus == 'Order Placed'
-        && !('courierCompany' in request.resource.data)
-        && !('trackingNumber' in request.resource.data)
-        && !('shipmentDate' in request.resource.data)
-        && !('courierNote' in request.resource.data)
-        && hasValidDeliveryAddress(request.resource.data.shippingAddress);
+      allow create: if false;
       allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow update: if isAdmin() && hasValidOrderTracking(request.resource.data);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'courierCompany',
+          'trackingNumber',
+          'shipmentDate',
+          'courierNote',
+          'orderStatus',
+          'updatedAt'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && hasValidOrderTracking(request.resource.data);
       allow delete: if isAdmin();
     }
 
@@ -129,7 +106,36 @@ service cloud.firestore {
 
     // Contact messages: Anyone can submit, Admin can read/manage
     match /inquiries/{inquiryId} {
-      allow create: if true;
+      allow create: if request.resource.data.keys().hasOnly([
+          'name',
+          'email',
+          'phone',
+          'subject',
+          'message',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name',
+          'email',
+          'subject',
+          'message',
+          'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && (!('phone' in request.resource.data)
+          || (request.resource.data.phone is string && request.resource.data.phone.size() <= 30))
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0
+        && request.resource.data.subject.size() <= 120
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 5000
+        && request.resource.data.createdAt == request.time;
       allow read, update, delete: if isAdmin();
     }
   }

@@ -3,6 +3,7 @@ import { Plus, Edit3, Trash2, Upload, Check, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { uploadProductImage } from '../../services/storageService';
 import { slugify } from '../../utils/formatters';
+import { CATALOG_PRODUCTS } from '../../utils/catalog';
 
 export default function AdminCategoriesPage() {
   const { categories, products, addCategory, updateCategory, deleteCategory } = useStore();
@@ -49,7 +50,8 @@ export default function AdminCategoriesPage() {
       name: name.trim(),
       slug: slugify(name),
       description: description.trim(),
-      image: image || '/samples/hero-pickles.jpg',
+      image:
+        image || CATALOG_PRODUCTS.find((product) => product.name === name.trim())?.image || CATALOG_PRODUCTS[0].image,
       active,
     };
 
@@ -64,11 +66,11 @@ export default function AdminCategoriesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold text-[#1E1C1A]">
+        <h1 className="font-display text-3xl font-bold text-[#17251D]">
           Manage Categories
         </h1>
-        <p className="text-sm text-[#4A443F]">
-          Organize TELLOW pickles into storefront collections (Beef, Chicken, Fish &amp; more).
+        <p className="text-sm text-[#46534A]">
+          Organize the TALLOW Beef, Chicken, and Toona Fish Pickle collections.
         </p>
       </div>
 
@@ -78,12 +80,12 @@ export default function AdminCategoriesPage() {
           onSubmit={handleSubmit}
           className="lg:col-span-5 bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4 h-fit"
         >
-          <h2 className="font-display text-xl font-bold text-[#3B2314]">
+          <h2 className="font-display text-xl font-bold text-[#174332]">
             {editingId ? 'Edit Category' : 'Add Category'}
           </h2>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+            <label className="block text-xs font-semibold text-[#174332] mb-1">
               Category Name *
             </label>
             <input
@@ -91,13 +93,13 @@ export default function AdminCategoriesPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Prawn Pickle"
+              placeholder="Enter a TALLOW catalog category"
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+            <label className="block text-xs font-semibold text-[#174332] mb-1">
               Description
             </label>
             <textarea
@@ -110,7 +112,7 @@ export default function AdminCategoriesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3B2314] mb-1">
+            <label className="block text-xs font-semibold text-[#174332] mb-1">
               Category Cover Image
             </label>
             <div className="flex items-center gap-3">
@@ -121,7 +123,7 @@ export default function AdminCategoriesPage() {
                   className="w-14 h-14 rounded-xl object-cover border border-[#E7DEC9]"
                 />
               )}
-              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FAF6F0] border border-[#E0D4BE] text-xs font-bold text-[#3B2314] cursor-pointer hover:bg-[#EFE7DA]">
+              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FAF6F0] border border-[#E0D4BE] text-xs font-bold text-[#174332] cursor-pointer hover:bg-[#EFE7DA]">
                 <Upload className="w-3.5 h-3.5" />
                 {uploading ? 'Uploading...' : 'Upload Image'}
                 <input
@@ -134,12 +136,12 @@ export default function AdminCategoriesPage() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-semibold text-[#3B2314]">
+          <label className="flex items-center gap-2 text-xs font-semibold text-[#174332]">
             <input
               type="checkbox"
               checked={active}
               onChange={(e) => setActive(e.target.checked)}
-              className="accent-[#3B2314]"
+              className="accent-[#174332]"
             />
             Show category on storefront
           </label>
@@ -147,7 +149,7 @@ export default function AdminCategoriesPage() {
           <div className="flex gap-2 pt-2">
             <button
               type="submit"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-xs font-bold cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-xs font-bold cursor-pointer"
             >
               {editingId ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
               {editingId ? 'Update Category' : 'Add Category'}
@@ -156,7 +158,7 @@ export default function AdminCategoriesPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-4 py-2.5 rounded-xl border border-[#E0D4BE] text-xs font-semibold text-[#4A443F] cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-[#E0D4BE] text-xs font-semibold text-[#46534A] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -175,13 +177,13 @@ export default function AdminCategoriesPage() {
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <img
-                    src={cat.image || '/samples/hero-pickles.jpg'}
+                    src={cat.image || CATALOG_PRODUCTS.find((product) => product.category === cat.name)?.image || CATALOG_PRODUCTS[0].image}
                     alt={cat.name}
                     className="w-16 h-16 rounded-xl object-cover border border-[#E7DEC9] shrink-0"
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-display text-xl font-bold text-[#1E1C1A] truncate">
+                      <h3 className="font-display text-xl font-bold text-[#17251D] truncate">
                         {cat.name}
                       </h3>
                       <span
@@ -194,7 +196,7 @@ export default function AdminCategoriesPage() {
                         {cat.active !== false ? 'Active' : 'Hidden'}
                       </span>
                     </div>
-                    <p className="text-xs text-[#4A443F] line-clamp-1 mt-0.5">
+                    <p className="text-xs text-[#46534A] line-clamp-1 mt-0.5">
                       {cat.description}
                     </p>
                     <p className="text-[11px] font-semibold text-[#A67C24] mt-1">
@@ -207,7 +209,7 @@ export default function AdminCategoriesPage() {
                   <button
                     type="button"
                     onClick={() => startEdit(cat)}
-                    className="p-2 rounded-lg border border-[#E0D4BE] text-[#3B2314] hover:bg-[#FAF6F0] cursor-pointer"
+                    className="p-2 rounded-lg border border-[#E0D4BE] text-[#174332] hover:bg-[#FAF6F0] cursor-pointer"
                     aria-label="Edit category"
                   >
                     <Edit3 className="w-4 h-4" />

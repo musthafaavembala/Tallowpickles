@@ -21,8 +21,8 @@ export default function ToastContainer() {
               isError
                 ? 'bg-rose-950 text-rose-50 border-rose-800'
                 : isInfo
-                  ? 'bg-[#1E1C1A] text-[#FAF6F0] border-[#C89B3C]/40'
-                  : 'bg-[#3B2314] text-[#FAF6F0] border-[#C89B3C]/50'
+                  ? 'bg-[#17251D] text-[#FAF6F0] border-[#C89B3C]/40'
+                  : 'bg-[#174332] text-[#FAF6F0] border-[#C89B3C]/50'
             }`}
           >
             {isError ? (

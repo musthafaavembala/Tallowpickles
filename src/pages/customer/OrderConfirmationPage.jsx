@@ -20,14 +20,14 @@ export default function OrderConfirmationPage() {
 
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A67C24]">
-            Thank You For Choosing TELLOW
+            Thank You For Choosing TALLOW
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1E1C1A] mt-2">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#17251D] mt-2">
             Order Confirmed!
           </h1>
-          <p className="text-sm text-[#4A443F] mt-2">
+          <p className="text-sm text-[#46534A] mt-2">
             Order Reference:{' '}
-            <strong className="text-[#3B2314] font-mono">{orderId}</strong>
+            <strong className="text-[#174332] font-mono">{orderId}</strong>
           </p>
         </div>
 
@@ -35,26 +35,26 @@ export default function OrderConfirmationPage() {
           <div className="text-left bg-[#FAF6F0] rounded-2xl border border-[#E7DEC9] p-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
               <div>
-                <p className="font-bold text-[#3B2314] flex items-center gap-1.5 mb-1">
+                <p className="font-bold text-[#174332] flex items-center gap-1.5 mb-1">
                   <MapPin className="w-4 h-4 text-[#C89B3C]" /> Delivery Address
                 </p>
-                <p className="text-[#1E1C1A] font-medium">{order.shippingAddress?.fullName}</p>
+                <p className="text-[#17251D] font-medium">{order.shippingAddress?.fullName}</p>
                 {formatDeliveryAddressLines(order.shippingAddress).map((line, index) => (
-                  <p key={`confirmation-address-${index}`} className="text-[#4A443F]">{line}</p>
+                  <p key={`confirmation-address-${index}`} className="text-[#46534A]">{line}</p>
                 ))}
-                <p className="text-[#4A443F]">
+                <p className="text-[#46534A]">
                   Phone: {order.shippingAddress?.phone || order.customerPhone}
                 </p>
               </div>
               <div>
-                <p className="font-bold text-[#3B2314] flex items-center gap-1.5 mb-1">
+                <p className="font-bold text-[#174332] flex items-center gap-1.5 mb-1">
                   <Package className="w-4 h-4 text-[#C89B3C]" /> Payment &amp; Status
                 </p>
-                <p className="text-[#1E1C1A]">
+                <p className="text-[#17251D]">
                   Method: <strong>{order.paymentMethod}</strong>
                 </p>
-                <p className="text-[#4A443F]">Status: {order.orderStatus}</p>
-                <p className="text-[#3B2314] font-bold mt-1">
+                <p className="text-[#46534A]">Status: {order.orderStatus}</p>
+                <p className="text-[#174332] font-bold mt-1">
                   Total: {formatCurrency(order.totalAmount)}
                 </p>
               </div>
@@ -63,10 +63,10 @@ export default function OrderConfirmationPage() {
             <div className="border-t border-[#E0D4BE] pt-3 space-y-2">
               {order.items?.map((item, idx) => (
                 <div key={idx} className="flex justify-between text-xs sm:text-sm">
-                  <span className="text-[#1E1C1A]">
+                  <span className="text-[#17251D]">
                     {item.name} ({item.weight}) × {item.quantity}
                   </span>
-                  <span className="font-semibold text-[#3B2314]">
+                  <span className="font-semibold text-[#174332]">
                     {formatCurrency(item.price * item.quantity)}
                   </span>
                 </div>
@@ -78,14 +78,14 @@ export default function OrderConfirmationPage() {
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             to="/my-orders"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-sm font-bold hover:bg-[#5A3823] transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#174332] text-[#FAF6F0] text-sm font-bold hover:bg-[#285A3F] transition-colors"
           >
             <span>Track My Order</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             to="/shop"
-            className="px-6 py-3 rounded-xl border border-[#E0D4BE] text-[#3B2314] text-sm font-semibold hover:bg-[#FAF6F0] transition-colors"
+            className="px-6 py-3 rounded-xl border border-[#E0D4BE] text-[#174332] text-sm font-semibold hover:bg-[#FAF6F0] transition-colors"
           >
             Continue Shopping
           </Link>

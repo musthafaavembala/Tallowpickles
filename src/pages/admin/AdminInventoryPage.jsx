@@ -15,9 +15,16 @@ export default function AdminInventoryPage() {
 
   const handleFieldChange = (product, weightIdx, field, val) => {
     const current = getWeights(product);
-    const updated = current.map((w, i) =>
-      i === weightIdx ? { ...w, [field]: Number(val) || 0 } : w
-    );
+    const updated = current.map((w, i) => {
+      if (i !== weightIdx) return w;
+      const next = { ...w };
+      if (field === 'stock' && val === '') {
+        delete next.stock;
+      } else {
+        next[field] = Number(val) || 0;
+      }
+      return next;
+    });
     setDrafts((prev) => ({ ...prev, [product.id]: updated }));
   };
 
@@ -35,11 +42,11 @@ export default function AdminInventoryPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold text-[#1E1C1A]">
+        <h1 className="font-display text-3xl font-bold text-[#17251D]">
           Manage Inventory &amp; Pricing
         </h1>
-        <p className="text-sm text-[#4A443F]">
-          Quickly update jar stock counts and pack prices across 100g, 250g, and 500g variants.
+        <p className="text-sm text-[#46534A]">
+          Update confirmed pack prices and stock counts for the TALLOW catalog.
         </p>
       </div>
 
@@ -62,7 +69,7 @@ export default function AdminInventoryPage() {
                     containerClassName="w-12 h-12 rounded-xl border border-[#E7DEC9]"
                   />
                   <div>
-                    <h2 className="font-display text-xl font-bold text-[#1E1C1A]">
+                    <h2 className="font-display text-xl font-bold text-[#17251D]">
                       {product.name}
                     </h2>
                     <p className="text-xs text-[#A67C24] font-semibold">{product.category}</p>
@@ -88,7 +95,7 @@ export default function AdminInventoryPage() {
                     <button
                       type="button"
                       onClick={() => handleSaveRow(product)}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-xs font-bold cursor-pointer"
                     >
                       <Save className="w-3.5 h-3.5" /> Save Changes
                     </button>
@@ -98,7 +105,9 @@ export default function AdminInventoryPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {weights.map((w, idx) => {
-                  const isLow = (Number(w.stock) || 0) <= threshold;
+                  const stockIsConfigured =
+                    w.stock !== undefined && w.stock !== null && w.stock !== '';
+                  const isLow = stockIsConfigured && Number(w.stock) <= threshold;
                   return (
                     <div
                       key={w.weight}
@@ -109,20 +118,24 @@ export default function AdminInventoryPage() {
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-bold text-sm text-[#3B2314]">{w.weight}</span>
+                        <span className="font-bold text-sm text-[#174332]">{w.weight}</span>
                         {isLow ? (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700">
                             <AlertTriangle className="w-3 h-3" /> Low Stock
                           </span>
-                        ) : (
+                        ) : stockIsConfigured ? (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
                             <CheckCircle2 className="w-3 h-3" /> Healthy
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold text-[#46534A]">
+                            Not Configured
                           </span>
                         )}
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#4A443F] mb-1">
+                          <label className="block text-[10px] font-semibold text-[#46534A] mb-1">
                             Price (₹)
                           </label>
                           <input
@@ -136,13 +149,13 @@ export default function AdminInventoryPage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#4A443F] mb-1">
+                          <label className="block text-[10px] font-semibold text-[#46534A] mb-1">
                             Stock Qty
                           </label>
                           <input
                             type="number"
                             min="0"
-                            value={w.stock}
+                            value={w.stock ?? ''}
                             onChange={(e) =>
                               handleFieldChange(product, idx, 'stock', e.target.value)
                             }
@@ -153,6 +166,11 @@ export default function AdminInventoryPage() {
                     </div>
                   );
                 })}
+                {weights.length === 0 && (
+                  <p className="text-sm text-[#46534A]">
+                    No pack options configured.
+                  </p>
+                )}
               </div>
             </div>
           );

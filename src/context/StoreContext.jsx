@@ -6,6 +6,14 @@ import {
   INITIAL_PRODUCTS,
   INITIAL_SETTINGS,
 } from '../data/demoData';
+import {
+  canonicalizeCatalogProduct,
+  filterCatalogCategories,
+  filterCatalogProducts,
+  getCatalogProduct,
+  isCatalogCategory,
+  isCatalogProduct,
+} from '../utils/catalog';
 import { isFirebaseConfigured } from '../lib/firebase';
 import {
   createProductInFirestore,
@@ -21,8 +29,6 @@ import {
   updateCategoryInFirestore,
 } from '../services/categoryService';
 import {
-  createOrderInFirestore,
-  generateOrderId,
   subscribeToAllOrders,
   subscribeToUserOrders,
   updateOrderTrackingInFirestore,
@@ -59,25 +65,29 @@ export function StoreProvider({ children }) {
     const unsubProducts = isAdmin
       ? subscribeToAllProducts(
           (items) => {
-            setProducts(items);
+            setProducts(filterCatalogProducts(items));
             setLoadingProducts(false);
           },
           () => setLoadingProducts(false)
         )
       : subscribeToPublishedProducts(
           (items) => {
-            setProducts(items);
+            setProducts(filterCatalogProducts(items));
             setLoadingProducts(false);
           },
           () => setLoadingProducts(false)
         );
 
     const unsubCategories = subscribeToCategories((items) => {
-      setCategories(items);
+      setCategories(filterCatalogCategories(items));
     });
 
     const unsubSettings = subscribeToSettings((data) => {
-      setSettings((prev) => ({ ...prev, ...data }));
+      setSettings((prev) => ({
+        ...prev,
+        ...data,
+        supportPhone: INITIAL_SETTINGS.supportPhone,
+      }));
     });
 
     return () => {
@@ -118,8 +128,19 @@ export function StoreProvider({ children }) {
   // Product Actions (Admin)
   const addProduct = useCallback(
     async (productData) => {
+      if (isFirebaseConfigured && loadingProducts) {
+        throw new Error('Wait for the catalog to finish loading before adding a product.');
+      }
+      const canonical = getCatalogProduct(productData);
+      if (!canonical || !isCatalogProduct(productData)) {
+        throw new Error('Only Beef Pickle, Chicken Pickle, and Toona Fish Pickle can be added.');
+      }
+      if (products.some((product) => product.name === canonical.name)) {
+        throw new Error(`${canonical.name} is already in the catalog.`);
+      }
+      const catalogProduct = canonicalizeCatalogProduct(productData);
       if (isFirebaseConfigured) {
-        const id = await createProductInFirestore(productData);
+        const id = await createProductInFirestore(catalogProduct);
         addToast('Product created and synced to Firestore');
         return id;
       }
@@ -127,9 +148,8 @@ export function StoreProvider({ children }) {
       const newId = `prod-${Date.now()}`;
       const now = new Date().toISOString();
       const newProduct = {
-        ...productData,
+        ...catalogProduct,
         id: newId,
-        slug: productData.slug || slugify(productData.name),
         createdAt: now,
         updatedAt: now,
       };
@@ -137,26 +157,33 @@ export function StoreProvider({ children }) {
       addToast('Product created in Demo Storefront');
       return newId;
     },
-    [addToast]
+    [addToast, loadingProducts, products]
   );
 
   const updateProduct = useCallback(
     async (productId, updates) => {
+      const existingProduct = products.find((product) => product.id === productId);
+      const updatedProduct = { ...existingProduct, ...updates };
+      const canonical = getCatalogProduct(updatedProduct);
+      if (!existingProduct || !canonical || !isCatalogProduct(updatedProduct)) {
+        throw new Error('Only Beef Pickle, Chicken Pickle, and Toona Fish Pickle can be updated.');
+      }
+      const catalogUpdates = canonicalizeCatalogProduct(updatedProduct);
       if (isFirebaseConfigured) {
-        await updateProductInFirestore(productId, updates);
+        await updateProductInFirestore(productId, catalogUpdates);
         addToast('Product updated in Firestore');
         return;
       }
       setProducts((prev) =>
         prev.map((p) =>
           p.id === productId
-            ? { ...p, ...updates, updatedAt: new Date().toISOString() }
+            ? { ...p, ...catalogUpdates, updatedAt: new Date().toISOString() }
             : p
         )
       );
       addToast('Product updated');
     },
-    [addToast]
+    [addToast, products]
   );
 
   const deleteProduct = useCallback(
@@ -197,6 +224,12 @@ export function StoreProvider({ children }) {
   // Category Actions (Admin)
   const addCategory = useCallback(
     async (categoryData) => {
+      if (!isCatalogCategory(categoryData)) {
+        throw new Error('Only Beef Pickle, Chicken Pickle, and Toona Fish Pickle categories are allowed.');
+      }
+      if (categories.some((category) => category.name === categoryData.name)) {
+        throw new Error(`${categoryData.name} category already exists.`);
+      }
       if (isFirebaseConfigured) {
         const id = await createCategoryInFirestore(categoryData);
         addToast('Category added');
@@ -215,26 +248,35 @@ export function StoreProvider({ children }) {
       addToast('Category added');
       return id;
     },
-    [addToast]
+    [addToast, categories]
   );
 
   const updateCategory = useCallback(
     async (categoryId, updates) => {
+      const existingCategory = categories.find((category) => category.id === categoryId);
+      const updatedCategory = { ...existingCategory, ...updates };
+      if (!existingCategory || !isCatalogCategory(updatedCategory)) {
+        throw new Error('Only Beef Pickle, Chicken Pickle, and Toona Fish Pickle categories are allowed.');
+      }
       if (isFirebaseConfigured) {
-        await updateCategoryInFirestore(categoryId, updates);
+        await updateCategoryInFirestore(categoryId, updatedCategory);
         addToast('Category updated');
         return;
       }
       setCategories((prev) =>
-        prev.map((c) => (c.id === categoryId ? { ...c, ...updates } : c))
+        prev.map((c) => (c.id === categoryId ? updatedCategory : c))
       );
       addToast('Category updated');
     },
-    [addToast]
+    [addToast, categories]
   );
 
   const deleteCategory = useCallback(
     async (categoryId) => {
+      const existingCategory = categories.find((category) => category.id === categoryId);
+      if (!existingCategory || !isCatalogCategory(existingCategory)) {
+        throw new Error('Only the Beef Pickle, Chicken Pickle, and Toona Fish Pickle categories can be removed.');
+      }
       if (isFirebaseConfigured) {
         await deleteCategoryInFirestore(categoryId);
         addToast('Category removed', 'info');
@@ -243,50 +285,7 @@ export function StoreProvider({ children }) {
       setCategories((prev) => prev.filter((c) => c.id !== categoryId));
       addToast('Category removed', 'info');
     },
-    [addToast]
-  );
-
-  // Order Actions
-  const placeOrder = useCallback(
-    async (orderInput) => {
-      const orderId = generateOrderId();
-      const now = new Date().toISOString();
-      const orderPayload = {
-        ...orderInput,
-        id: orderId,
-        userId: user?.uid || 'guest-demo',
-        orderStatus: 'Order Placed',
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      if (isFirebaseConfigured) {
-        await createOrderInFirestore(orderPayload);
-      } else {
-        setOrders((prev) => [orderPayload, ...prev]);
-        // Decrement demo stock quantities
-        setProducts((prev) =>
-          prev.map((prod) => {
-            const matchingItems = orderInput.items.filter((i) => i.productId === prod.id);
-            if (!matchingItems.length) return prod;
-            return {
-              ...prod,
-              weights: prod.weights.map((w) => {
-                const ordered = matchingItems.find((i) => i.weight === w.weight);
-                if (!ordered) return w;
-                return {
-                  ...w,
-                  stock: Math.max(0, (Number(w.stock) || 0) - ordered.quantity),
-                };
-              }),
-            };
-          })
-        );
-      }
-
-      return orderPayload;
-    },
-    [user?.uid]
+    [addToast, categories]
   );
 
   const updateOrderStatus = useCallback(
@@ -361,10 +360,14 @@ export function StoreProvider({ children }) {
   // Store Settings (Admin)
   const updateSettings = useCallback(
     async (nextSettings) => {
+      const officialSettings = {
+        ...nextSettings,
+        supportPhone: INITIAL_SETTINGS.supportPhone,
+      };
       if (isFirebaseConfigured) {
-        await saveSettingsInFirestore(nextSettings);
+        await saveSettingsInFirestore(officialSettings);
       }
-      setSettings((prev) => ({ ...prev, ...nextSettings }));
+      setSettings((prev) => ({ ...prev, ...officialSettings }));
       addToast('Store settings saved');
     },
     [addToast]
@@ -386,7 +389,6 @@ export function StoreProvider({ children }) {
       addCategory,
       updateCategory,
       deleteCategory,
-      placeOrder,
       updateOrderStatus,
       updateOrderTracking,
       updateSettings,
@@ -406,7 +408,6 @@ export function StoreProvider({ children }) {
       addCategory,
       updateCategory,
       deleteCategory,
-      placeOrder,
       updateOrderStatus,
       updateOrderTracking,
       updateSettings,

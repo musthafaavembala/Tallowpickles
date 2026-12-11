@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth, isFirebaseConfigured } from '../lib/firebase';
+import { auth, authPersistenceReady, isFirebaseConfigured } from '../lib/firebase';
 import {
   fetchUserProfile,
   loginFirebase,
@@ -47,36 +47,66 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setUser(firebaseUser);
-      if (firebaseUser) {
-        try {
-          const [userDoc, adminStatus] = await Promise.all([
-            fetchUserProfile(firebaseUser.uid),
-            verifyAdminAccess(firebaseUser),
-          ]);
-          setProfile(
-            userDoc || {
-              name: firebaseUser.displayName || 'Customer',
-              email: firebaseUser.email,
-              phone: '',
-            }
-          );
-          setWishlist(userDoc?.wishlist || []);
-          setAddresses(userDoc?.addresses || []);
-          setIsAdmin(adminStatus);
-        } catch {
-          setIsAdmin(false);
-        }
-      } else {
-        setProfile(null);
-        setIsAdmin(false);
-      }
-      setAuthLoading(false);
-    });
+    let active = true;
+    let unsubscribe = () => {};
 
-    return () => unsubscribe();
-  }, []);
+    const restoreAuthState = async () => {
+      try {
+        await authPersistenceReady;
+        if (!active) return;
+
+        unsubscribe = onAuthStateChanged(
+          auth,
+          async (firebaseUser) => {
+            setAuthLoading(true);
+            setIsAdmin(false);
+            setUser(firebaseUser);
+            if (firebaseUser) {
+              try {
+                const [userDoc, adminStatus] = await Promise.all([
+                  fetchUserProfile(firebaseUser.uid),
+                  verifyAdminAccess(firebaseUser),
+                ]);
+                setProfile(
+                  userDoc || {
+                    name: firebaseUser.displayName || 'Customer',
+                    email: firebaseUser.email,
+                    phone: '',
+                  }
+                );
+                setWishlist(userDoc?.wishlist || []);
+                setAddresses(userDoc?.addresses || []);
+                setIsAdmin(adminStatus);
+              } catch {
+                setIsAdmin(false);
+              }
+            } else {
+              setProfile(null);
+            }
+            setAuthLoading(false);
+          },
+          (error) => {
+            setUser(null);
+            setProfile(null);
+            setIsAdmin(false);
+            setAuthLoading(false);
+            addToast(error.message || 'Could not restore your sign-in session.', 'error');
+          }
+        );
+      } catch (error) {
+        if (!active) return;
+        setAuthLoading(false);
+        addToast(error.message || 'Could not initialize persistent sign-in.', 'error');
+      }
+    };
+
+    restoreAuthState();
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [addToast]);
 
   const loginCustomer = useCallback(
     async ({ email, password }) => {
@@ -86,7 +116,7 @@ export function AuthProvider({ children }) {
 
       if (isFirebaseConfigured) {
         const fbUser = await loginFirebase(email.trim(), password);
-        addToast('Welcome back to TELLOW!');
+        addToast('Welcome back to TALLOW!');
         return fbUser;
       }
 
@@ -101,7 +131,7 @@ export function AuthProvider({ children }) {
       const demoUser = {
         uid: 'demo-user-1',
         email: email.trim(),
-        displayName: capitalizedName || 'TELLOW Guest',
+        displayName: capitalizedName || 'TALLOW Guest',
       };
       setUser(demoUser);
       setProfile({
@@ -131,7 +161,7 @@ export function AuthProvider({ children }) {
           password,
           phone: phone?.trim() || '',
         });
-        addToast('Account created! Welcome to TELLOW.');
+        addToast('Account created! Welcome to TALLOW.');
         return created;
       }
 
@@ -171,7 +201,7 @@ export function AuthProvider({ children }) {
     async ({ email, password }) => {
       if (!isFirebaseConfigured) {
         throw new Error(
-          'Firebase Authentication is not configured. Use the Demo Preview option or connect Firebase in .env.'
+          'Firebase Authentication is not configured. Connect Firebase in .env to access the admin panel.'
         );
       }
       const fbUser = await loginFirebase(email.trim(), password);
@@ -180,7 +210,7 @@ export function AuthProvider({ children }) {
         await logoutFirebase();
         setIsAdmin(false);
         throw new Error(
-          'Access Denied: This account does not have TELLOW Administrator privileges.'
+          'Access Denied: Only tallowpickles@gmail.com is authorized to operate the admin panel.'
         );
       }
       setIsAdmin(true);
@@ -189,22 +219,6 @@ export function AuthProvider({ children }) {
     },
     [addToast]
   );
-
-  // Only available when Firebase is NOT configured so user can inspect the Admin UI without hardcoded secrets
-  const enterAdminDemoPreview = useCallback(() => {
-    if (isFirebaseConfigured) return;
-    setUser({
-      uid: 'demo-admin',
-      email: 'admin-preview@tellow.local',
-      displayName: 'TELLOW Admin (Demo Preview)',
-    });
-    setProfile({
-      name: 'TELLOW Admin (Demo Preview)',
-      email: 'admin-preview@tellow.local',
-    });
-    setIsAdmin(true);
-    addToast('Entered Admin Demo Preview mode', 'info');
-  }, [addToast]);
 
   const logout = useCallback(async () => {
     if (isFirebaseConfigured) {
@@ -296,7 +310,6 @@ export function AuthProvider({ children }) {
       registerCustomer,
       sendPasswordReset,
       loginAdmin,
-      enterAdminDemoPreview,
       logout,
       toggleWishlist,
       saveAddress,
@@ -313,7 +326,6 @@ export function AuthProvider({ children }) {
       registerCustomer,
       sendPasswordReset,
       loginAdmin,
-      enterAdminDemoPreview,
       logout,
       toggleWishlist,
       saveAddress,

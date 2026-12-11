@@ -1,8 +1,8 @@
-# TELLOW — Artisanal Indian Pickle E-Commerce
+# TALLOW — Artisanal Indian Pickle E-Commerce
 
 **Tagline:** *Authentic Taste. Premium Quality.*
 
-TELLOW is a full-featured React + Vite + Tailwind CSS + Firebase e-commerce storefront and Admin Dashboard built for a premium Indian non-vegetarian pickle brand featuring **Beef Pickle**, **Chicken Pickle**, and **Fish Pickle**.
+TALLOW is a React + Vite + Tailwind CSS + Firebase storefront and Admin Dashboard for **Beef Pickle**, **Chicken Pickle**, and **Toona Fish Pickle**.
 
 ---
 
@@ -11,7 +11,7 @@ TELLOW is a full-featured React + Vite + Tailwind CSS + Firebase e-commerce stor
 ```
 src/
 ├── components/
-│   ├── brand/           # Custom TELLOW wordmark & emblem (TellowLogo.jsx)
+│   ├── brand/           # TALLOW wordmark & official logo image (TellowLogo.jsx)
 │   ├── common/          # ProductCard, OptimizedImage, EmptyState, PageHeader, ToastContainer
 │   └── layout/          # Customer Header/Footer & Admin Dashboard Sidebar Shell
 ├── context/
@@ -25,7 +25,7 @@ src/
 ├── pages/
 │   ├── customer/        # Home, Shop, Category pages, Product Details, Cart, Checkout, Auth, Orders, Policies
 │   └── admin/           # Admin Login, Dashboard, Products, Add/Edit Product, Categories, Orders, Customers, Inventory, Settings
-├── services/            # Modular Firestore, Auth, Storage, Order & Phase 2 Payment adapters
+├── services/            # Firestore, Auth, Storage and existing-order management
 └── utils/               # Currency, date, stock & order status helpers
 ```
 
@@ -38,7 +38,7 @@ npm install
 npm run dev
 ```
 
-When `.env` does not contain Firebase credentials, the application automatically runs in **Demo Preview Mode** with temporary sample products and in-memory Admin CRUD so you can preview every storefront and Admin Dashboard workflow immediately.
+When `.env` does not contain Firebase configuration during `npm run dev`, the storefront runs in **Demo Preview Mode** with temporary sample products. Admin access requires Firebase Authentication and is unavailable in demo mode. Demo orders are not persisted. Production builds fail closed instead of presenting demo data as a live store.
 
 ---
 
@@ -49,15 +49,21 @@ When `.env` does not contain Firebase credentials, the application automatically
 3. Create a **Cloud Firestore** database.
 4. Enable **Firebase Storage** for direct phone/desktop product image uploads.
 5. Copy `.env.example` to `.env` and fill in your Firebase Web App config keys (`VITE_FIREBASE_*`).
-6. Deploy security rules:
+6. Select your Firebase project in the Firebase CLI, then deploy the backend, rules, indexes, and Storage rules:
    ```bash
-   firebase deploy --only firestore:rules,storage
+   firebase use --add
+   firebase deploy --only functions,firestore:rules,firestore:indexes,storage
    ```
-7. Grant Admin access to your authorized user UID by creating a document in Firestore at `admins/{YOUR_AUTH_UID}` (or setting the `admin: true` custom claim via Firebase Admin SDK).
+   Cloud Functions use Node.js 22 in `us-central1` and require a Firebase project eligible for Functions deployment (typically the Blaze plan with billing enabled).
+7. Create the Firebase Authentication account for `tallowpickles@gmail.com`, then grant that account Admin access by creating a document in Firestore at `admins/{YOUR_AUTH_UID}` (or setting the `admin: true` custom claim via Firebase Admin SDK). The application and database rules reject admin access for every other email address.
+
+Customer checkout requires a signed-in customer and submits a prefilled order request to the store's configured WhatsApp number. It supports Cash on Delivery and UPI / Google Pay; no payment is collected on the website, and new order requests or stock changes are not written to Firebase. The `placeOrder` callable now rejects requests; deploy it with the updated code to disable any previously deployed version. Existing Firebase order records remain available for the admin's historical order management.
+
+Run storefront and backend tests with `npm test`. Live Firebase and WhatsApp behavior requires your own configured project and owner WhatsApp account; this repository does not include credentials and tests do not send real WhatsApp messages.
 
 ### Optional Order-Shipped Notifications
 
-Set `VITE_ORDER_SHIPPED_NOTIFICATION_URL` to an HTTPS backend endpoint to send a notification when an admin saves an order as shipped. The app sends a `POST` request with a Firebase ID token in the `Authorization` header and an `Idempotency-Key` header. The JSON body contains `event: "order_shipped"`, `orderId`, `courierCompany`, `trackingNumber`, and `shipmentDate`.
+For existing Firebase order records, set `VITE_ORDER_SHIPPED_NOTIFICATION_URL` to an HTTPS backend endpoint to send a notification when an admin saves an order as shipped. The app sends a `POST` request with a Firebase ID token in the `Authorization` header and an `Idempotency-Key` header. The JSON body contains `event: "order_shipped"`, `orderId`, `courierCompany`, `trackingNumber`, and `shipmentDate`.
 
 The endpoint must verify the Firebase token and admin privileges, retrieve the order/customer contact securely by `orderId`, and send the configured email or SMS. It should deduplicate requests by the idempotency key. No notification is sent when the endpoint URL is unset; do not put notification-provider secrets in frontend environment variables.
 

@@ -86,12 +86,12 @@ export default function ShopPage({ forcedCategorySlug = null }) {
   return (
     <div>
       <PageHeader
-        eyebrow={currentCategoryObj ? 'Category Collection' : 'TELLOW Pantry'}
+        eyebrow={currentCategoryObj ? 'Category Collection' : 'TALLOW Pantry'}
         title={currentCategoryObj ? currentCategoryObj.name : 'Shop All Artisanal Pickles'}
         subtitle={
           currentCategoryObj
             ? currentCategoryObj.description
-            : 'Explore small-batch Beef, Chicken, and Coastal Fish pickles crafted with heritage spices and cold-pressed oils.'
+            : 'Browse Beef Pickle, Chicken Pickle, and Toona Fish Pickle from the TALLOW collection.'
         }
         breadcrumbs={[
           { label: 'Shop', to: '/shop' },
@@ -110,21 +110,21 @@ export default function ShopPage({ forcedCategorySlug = null }) {
               placeholder="Search by pickle name, spice, or ingredient..."
               className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#FAF6F0] border border-[#E0D4BE] rounded-xl focus:outline-none focus:border-[#C89B3C]"
             />
-            <Search className="w-4 h-4 text-[#5A3823]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
           </div>
         </div>
 
         {/* Results Meta */}
-        <div className="flex items-center justify-between mb-6 text-sm text-[#4A443F]">
+        <div className="flex items-center justify-between mb-6 text-sm text-[#46534A]">
           <p>
-            Showing <span className="font-bold text-[#1E1C1A]">{filteredProducts.length}</span>{' '}
+            Showing <span className="font-bold text-[#17251D]">{filteredProducts.length}</span>{' '}
             {filteredProducts.length === 1 ? 'product' : 'products'}
           </p>
           {(searchTerm || sortBy !== 'featured') && (
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#3B2314] hover:text-[#A67C24] cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#174332] hover:text-[#A67C24] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" /> Clear Filters
             </button>

@@ -1,7 +1,8 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { browserLocalPersistence, getAuth, setPersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
+import { getFunctions } from 'firebase/functions';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY?.trim(),
@@ -21,17 +22,24 @@ export const isFirebaseConfigured = Boolean(
 export const isFirebaseStorageConfigured = Boolean(
   isFirebaseConfigured && firebaseConfig.storageBucket
 );
+export const isDemoMode = import.meta.env.DEV && !isFirebaseConfigured;
 
 let app = null;
 let auth = null;
 let db = null;
 let storage = null;
+let functions = null;
 
 if (isFirebaseConfigured) {
   app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
   storage = getStorage(app);
+  functions = getFunctions(app, 'us-central1');
 }
 
-export { app, auth, db, storage };
+export const authPersistenceReady = auth
+  ? setPersistence(auth, browserLocalPersistence)
+  : Promise.resolve();
+
+export { app, auth, db, functions, storage };

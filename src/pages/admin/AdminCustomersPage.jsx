@@ -19,14 +19,14 @@ export default function AdminCustomersPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-[#1E1C1A]">
+          <h1 className="font-display text-3xl font-bold text-[#17251D]">
             Manage Customers
           </h1>
-          <p className="text-sm text-[#4A443F]">
-            Registered TELLOW customer profiles and purchase history summary.
+          <p className="text-sm text-[#46534A]">
+            Registered TALLOW customer profiles and purchase history summary.
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#E7DEC9] text-xs font-bold text-[#3B2314]">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#E7DEC9] text-xs font-bold text-[#174332]">
           <Users className="w-4 h-4 text-[#C89B3C]" />
           {customers.length} Customers
         </div>
@@ -41,14 +41,14 @@ export default function AdminCustomersPage() {
             placeholder="Search by customer name, email, or phone..."
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm"
           />
-          <Search className="w-4 h-4 text-[#5A3823]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
         </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-[#E7DEC9] overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-[#FAF6F0] border-b border-[#E7DEC9] text-[#3B2314]">
+            <thead className="bg-[#FAF6F0] border-b border-[#E7DEC9] text-[#174332]">
               <tr>
                 <th className="p-4 font-bold">Customer</th>
                 <th className="p-4 font-bold">Email</th>
@@ -71,21 +71,21 @@ export default function AdminCustomersPage() {
 
                 return (
                   <tr key={cust.id} className="hover:bg-[#FAF6F0]/60">
-                    <td className="p-4 font-bold text-[#1E1C1A]">{cust.name}</td>
-                    <td className="p-4 text-[#4A443F]">{cust.email}</td>
-                    <td className="p-4 text-[#4A443F]">{cust.phone || '—'}</td>
-                    <td className="p-4 text-[#4A443F]">{cust.city || '—'}</td>
+                    <td className="p-4 font-bold text-[#17251D]">{cust.name}</td>
+                    <td className="p-4 text-[#46534A]">{cust.email}</td>
+                    <td className="p-4 text-[#46534A]">{cust.phone || '—'}</td>
+                    <td className="p-4 text-[#46534A]">{cust.city || '—'}</td>
                     <td className="p-4 font-semibold">{orderCount}</td>
-                    <td className="p-4 font-bold text-[#3B2314]">
+                    <td className="p-4 font-bold text-[#174332]">
                       {formatCurrency(spent)}
                     </td>
-                    <td className="p-4 text-[#4A443F]">{formatDate(cust.createdAt)}</td>
+                    <td className="p-4 text-[#46534A]">{formatDate(cust.createdAt)}</td>
                   </tr>
                 );
               })}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-[#4A443F]">
+                  <td colSpan={7} className="p-8 text-center text-[#46534A]">
                     No customer records match your search.
                   </td>
                 </tr>

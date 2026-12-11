@@ -45,11 +45,11 @@ export default function RegisterPage() {
           <div className="flex justify-center">
             <TellowLogo variant="light" size="sm" />
           </div>
-          <h1 className="font-display text-3xl font-bold text-[#1E1C1A] pt-2">
+          <h1 className="font-display text-3xl font-bold text-[#17251D] pt-2">
             Create Your Account
           </h1>
-          <p className="text-xs sm:text-sm text-[#4A443F]">
-            Join TELLOW for faster checkout, saved addresses, and order tracking.
+          <p className="text-xs sm:text-sm text-[#46534A]">
+            Join TALLOW for faster checkout, saved addresses, and order tracking.
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+            <label className="block text-xs font-semibold text-[#174332] mb-1.5">
               Full Name *
             </label>
             <div className="relative">
@@ -73,12 +73,12 @@ export default function RegisterPage() {
                 placeholder="Arjun Menon"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
               />
-              <User className="w-4 h-4 text-[#5A3823]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+            <label className="block text-xs font-semibold text-[#174332] mb-1.5">
               Email Address *
             </label>
             <div className="relative">
@@ -90,12 +90,12 @@ export default function RegisterPage() {
                 placeholder="you@example.com"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
               />
-              <Mail className="w-4 h-4 text-[#5A3823]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+            <label className="block text-xs font-semibold text-[#174332] mb-1.5">
               Mobile Number
             </label>
             <div className="relative">
@@ -103,15 +103,15 @@ export default function RegisterPage() {
                 type="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+91 98470 00000"
+                placeholder="Enter your mobile number"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
               />
-              <Phone className="w-4 h-4 text-[#5A3823]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Phone className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+            <label className="block text-xs font-semibold text-[#174332] mb-1.5">
               Password *
             </label>
             <div className="relative">
@@ -124,12 +124,12 @@ export default function RegisterPage() {
                 placeholder="Minimum 6 characters"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
               />
-              <Lock className="w-4 h-4 text-[#5A3823]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+            <label className="block text-xs font-semibold text-[#174332] mb-1.5">
               Confirm Password *
             </label>
             <div className="relative">
@@ -141,23 +141,23 @@ export default function RegisterPage() {
                 placeholder="Re-enter password"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
               />
-              <Lock className="w-4 h-4 text-[#5A3823]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-[#3B2314] text-[#FAF6F0] font-bold text-sm hover:bg-[#5A3823] disabled:opacity-60 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-[#174332] text-[#FAF6F0] font-bold text-sm hover:bg-[#285A3F] disabled:opacity-60 transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="pt-4 border-t border-[#F1E9DC] text-center text-xs sm:text-sm text-[#4A443F]">
+        <div className="pt-4 border-t border-[#F1E9DC] text-center text-xs sm:text-sm text-[#46534A]">
           Already registered?{' '}
-          <Link to="/login" className="font-bold text-[#3B2314] hover:text-[#A67C24]">
+          <Link to="/login" className="font-bold text-[#174332] hover:text-[#A67C24]">
             Sign In
           </Link>
         </div>

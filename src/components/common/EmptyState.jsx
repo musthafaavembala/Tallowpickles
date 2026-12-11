@@ -15,14 +15,14 @@ export default function EmptyState({
           <Icon className="w-7 h-7" />
         </div>
       )}
-      <h3 className="font-display text-2xl font-bold text-[#1E1C1A]">{title}</h3>
+      <h3 className="font-display text-2xl font-bold text-[#17251D]">{title}</h3>
       {description && (
-        <p className="text-sm text-[#4A443F] mt-2 leading-relaxed">{description}</p>
+        <p className="text-sm text-[#46534A] mt-2 leading-relaxed">{description}</p>
       )}
       {actionLabel && actionTo && (
         <Link
           to={actionTo}
-          className="inline-flex items-center justify-center mt-6 px-6 py-3 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-sm font-semibold hover:bg-[#5A3823] transition-colors"
+          className="inline-flex items-center justify-center mt-6 px-6 py-3 rounded-xl bg-[#174332] text-[#FAF6F0] text-sm font-semibold hover:bg-[#285A3F] transition-colors"
         >
           {actionLabel}
         </Link>
@@ -31,7 +31,7 @@ export default function EmptyState({
         <button
           type="button"
           onClick={onAction}
-          className="inline-flex items-center justify-center mt-6 px-6 py-3 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-sm font-semibold hover:bg-[#5A3823] transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center mt-6 px-6 py-3 rounded-xl bg-[#174332] text-[#FAF6F0] text-sm font-semibold hover:bg-[#285A3F] transition-colors cursor-pointer"
         >
           {actionLabel}
         </button>

@@ -46,8 +46,15 @@ export function formatDateTime(isoOrTimestamp) {
 }
 
 export function getTotalStock(product) {
-  if (!product?.weights?.length) return 0;
-  return product.weights.reduce((sum, w) => sum + (Number(w.stock) || 0), 0);
+  const configuredWeights = product?.weights?.filter(
+    (weight) =>
+      weight.stock !== undefined &&
+      weight.stock !== null &&
+      weight.stock !== '' &&
+      Number.isFinite(Number(weight.stock))
+  ) || [];
+  if (configuredWeights.length === 0) return null;
+  return configuredWeights.reduce((sum, weight) => sum + Number(weight.stock), 0);
 }
 
 export function getStartingPrice(product) {

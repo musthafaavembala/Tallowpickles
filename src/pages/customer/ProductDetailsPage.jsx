@@ -29,12 +29,14 @@ export default function ProductDetailsPage() {
 
   const product = publishedProducts.find((p) => p.slug === id || p.id === id);
 
-  const [selectedWeightIdx, setSelectedWeightIdx] = useState(0);
+  const [selectedWeightIdx, setSelectedWeightIdx] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [selectionError, setSelectionError] = useState(false);
 
   useEffect(() => {
-    setSelectedWeightIdx(0);
+    setSelectedWeightIdx(null);
     setQuantity(1);
+    setSelectionError(false);
   }, [id]);
 
   if (!product) {
@@ -43,7 +45,7 @@ export default function ProductDetailsPage() {
         <EmptyState
           icon={ShoppingBag}
           title="Pickle Not Found"
-          description="This jar may have been unpublished or moved. Explore our currently available TELLOW collection."
+          description="This jar may have been unpublished or moved. Explore our currently available TALLOW collection."
           actionLabel="Back to Shop"
           actionTo="/shop"
         />
@@ -52,11 +54,25 @@ export default function ProductDetailsPage() {
   }
 
   const productImage = getPrimaryProductImage(product);
-  const weights = product.weights?.length
-    ? product.weights
-    : [{ weight: '250g', price: 499, stock: 10 }];
-  const currentWeight = weights[selectedWeightIdx] || weights[0];
-  const isOutOfStock = !product.available || (Number(currentWeight.stock) || 0) <= 0;
+  const weights = Array.isArray(product.weights)
+    ? product.weights.filter(
+        (weight) =>
+          weight?.weight &&
+          Number.isSafeInteger(Number(weight.price)) &&
+          Number(weight.price) > 0
+      )
+    : [];
+  const currentWeight = selectedWeightIdx === null ? null : weights[selectedWeightIdx] || null;
+  const hasConfiguredVariant = Boolean(currentWeight);
+  const hasConfiguredWeights = weights.length > 0;
+  const isUnavailable = product.available === false;
+  const hasStockCount =
+    currentWeight?.stock !== undefined &&
+    currentWeight?.stock !== null &&
+    currentWeight?.stock !== '';
+  const isSoldOut = hasConfiguredVariant && hasStockCount && Number(currentWeight.stock) <= 0;
+  const isOutOfStock = isUnavailable || isSoldOut;
+  const canPurchase = hasConfiguredVariant && !isOutOfStock;
   const isWishlisted = wishlist.includes(product.id);
 
   const related = publishedProducts
@@ -70,15 +86,23 @@ export default function ProductDetailsPage() {
         .map((s) => s.trim())
         .filter(Boolean);
 
+  const handleAddToCart = () => {
+    if (!currentWeight) {
+      setSelectionError(true);
+      return;
+    }
+    if (!isOutOfStock) addToCart(product, currentWeight, quantity);
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#4A443F] mb-6 flex-wrap">
-        <Link to="/" className="hover:text-[#3B2314]">Home</Link>
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#46534A] mb-6 flex-wrap">
+        <Link to="/" className="hover:text-[#174332]">Home</Link>
         <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-        <Link to="/shop" className="hover:text-[#3B2314]">Shop</Link>
+        <Link to="/shop" className="hover:text-[#174332]">Shop</Link>
         <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-        <span className="text-[#3B2314] font-semibold">{product.name}</span>
+        <span className="text-[#174332] font-semibold">{product.name}</span>
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
@@ -105,11 +129,11 @@ export default function ProductDetailsPage() {
               </span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1E1C1A] mt-2">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[#17251D] mt-2">
               {product.name}
             </h1>
 
-            <p className="mt-3 text-base text-[#4A443F] leading-relaxed">
+            <p className="mt-3 text-base text-[#46534A] leading-relaxed">
               {product.shortDescription}
             </p>
           </div>
@@ -117,64 +141,72 @@ export default function ProductDetailsPage() {
           {/* Price Block */}
           <div className="p-5 rounded-2xl bg-white border border-[#E7DEC9] space-y-4">
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-bold text-[#3B2314]">
-                {formatCurrency(currentWeight.price)}
+              <span className="text-3xl font-bold text-[#174332]">
+                {hasConfiguredVariant ? formatCurrency(currentWeight.price) : 'Select a weight'}
               </span>
-              {currentWeight.compareAtPrice > currentWeight.price && (
-                <>
-                  <span className="text-base text-[#4A443F]/60 line-through">
-                    {formatCurrency(currentWeight.compareAtPrice)}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
-                    Save {formatCurrency(currentWeight.compareAtPrice - currentWeight.price)}
-                  </span>
-                </>
-              )}
             </div>
 
             {/* Weight Selector */}
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#4A443F] mb-2">
-                Select Jar Weight
+            <div
+              className={`rounded-xl border p-4 ${
+                selectionError
+                  ? 'border-rose-400 bg-rose-50 ring-2 ring-rose-200'
+                  : 'border-transparent'
+              }`}
+            >
+              <p className="text-xs font-bold uppercase tracking-wider text-[#46534A] mb-2">
+                Select Your Weight *
               </p>
-              <div className="grid grid-cols-3 gap-2.5">
-                {weights.map((w, idx) => {
-                  const active = idx === selectedWeightIdx;
-                  const out = (Number(w.stock) || 0) <= 0;
-                  return (
-                    <button
-                      key={w.weight}
-                      type="button"
-                      onClick={() => {
-                        setSelectedWeightIdx(idx);
-                        setQuantity(1);
-                      }}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                        active
-                          ? 'bg-[#3B2314] text-[#FAF6F0] border-[#3B2314] shadow-sm'
-                          : 'bg-[#FAF6F0] text-[#1E1C1A] border-[#E0D4BE] hover:border-[#C89B3C]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-sm">{w.weight}</span>
-                        {active && <Check className="w-3.5 h-3.5 text-[#DFBA66]" />}
-                      </div>
-                      <p
-                        className={`text-xs mt-0.5 ${
-                          active ? 'text-[#DFBA66]' : 'text-[#4A443F]'
+              {hasConfiguredWeights ? (
+                <div className="grid grid-cols-2 gap-2.5">
+                  {weights.map((w, idx) => {
+                    const active = idx === selectedWeightIdx;
+                    const out =
+                      w.stock !== undefined && w.stock !== null && Number(w.stock) <= 0;
+                    return (
+                      <button
+                        key={w.weight}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setSelectedWeightIdx(idx);
+                          setQuantity(1);
+                          setSelectionError(false);
+                        }}
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#174332] text-[#FAF6F0] border-[#174332] shadow-sm'
+                            : 'bg-[#FAF6F0] text-[#17251D] border-[#E0D4BE] hover:border-[#C89B3C]'
                         }`}
                       >
-                        {formatCurrency(w.price)}
-                      </p>
-                      {out && (
-                        <p className="text-[10px] text-rose-400 font-semibold mt-0.5">
-                          Out of Stock
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-sm">{w.weight}</span>
+                          {active && <Check className="w-3.5 h-3.5 text-[#DFBA66]" />}
+                        </div>
+                        <p
+                          className={`text-xs mt-0.5 ${
+                            active ? 'text-[#DFBA66]' : 'text-[#46534A]'
+                          }`}
+                        >
+                          {formatCurrency(w.price)}
                         </p>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                        {out && (
+                          <p className="text-[10px] text-rose-400 font-semibold mt-0.5">
+                            Out of Stock
+                          </p>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-sm text-[#46534A]">Product options not configured.</p>
+              )}
+              {selectionError && (
+                <p role="alert" className="mt-2 text-sm font-semibold text-rose-800">
+                  Please select your preferred weight to continue.
+                </p>
+              )}
             </div>
 
             {/* Quantity & Add to Cart */}
@@ -182,20 +214,26 @@ export default function ProductDetailsPage() {
               <div className="inline-flex items-center justify-between border border-[#E0D4BE] rounded-xl bg-[#FAF6F0] px-2 h-12 sm:w-36">
                 <button
                   type="button"
+                  disabled={!canPurchase}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="p-2 text-[#3B2314] hover:bg-white rounded-lg cursor-pointer"
+                  className="p-2 text-[#174332] hover:bg-white rounded-lg cursor-pointer"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="font-bold text-sm text-[#1E1C1A]">{quantity}</span>
+                <span className="font-bold text-sm text-[#17251D]">{quantity}</span>
                 <button
                   type="button"
+                  disabled={!canPurchase}
                   onClick={() =>
-                    setQuantity((q) => Math.min(currentWeight.stock || 1, q + 1))
+                    setQuantity((q) =>
+                      hasStockCount
+                        ? Math.min(Number(currentWeight.stock), q + 1)
+                        : q + 1
+                    )
                   }
                   aria-label="Increase quantity"
-                  className="p-2 text-[#3B2314] hover:bg-white rounded-lg cursor-pointer"
+                  className="p-2 text-[#174332] hover:bg-white rounded-lg cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -203,15 +241,19 @@ export default function ProductDetailsPage() {
 
               <button
                 type="button"
-                disabled={isOutOfStock}
-                onClick={() => addToCart(product, currentWeight, quantity)}
-                className="flex-1 h-12 rounded-xl bg-[#3B2314] text-[#FAF6F0] font-bold text-sm hover:bg-[#5A3823] disabled:bg-[#D6CCC0] disabled:text-[#6B6259] disabled:cursor-not-allowed transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                disabled={isUnavailable || isSoldOut}
+                onClick={handleAddToCart}
+                className="flex-1 h-12 rounded-xl bg-[#174332] text-[#FAF6F0] font-bold text-sm hover:bg-[#285A3F] disabled:bg-[#D6CCC0] disabled:text-[#6B6259] disabled:cursor-not-allowed transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>
-                  {isOutOfStock
-                    ? 'Currently Out of Stock'
-                    : `Add to Cart · ${formatCurrency(currentWeight.price * quantity)}`}
+                  {!hasConfiguredWeights
+                    ? 'Product options not configured'
+                    : isOutOfStock
+                      ? 'Currently Out of Stock'
+                      : hasConfiguredVariant
+                        ? `Add to Cart · ${formatCurrency(currentWeight.price * quantity)}`
+                        : 'Select a Weight'}
                 </span>
               </button>
 
@@ -221,26 +263,35 @@ export default function ProductDetailsPage() {
                 aria-label="Toggle Wishlist"
                 className={`h-12 px-4 rounded-xl border transition-colors inline-flex items-center justify-center cursor-pointer ${
                   isWishlisted
-                    ? 'bg-[#3B2314] text-[#DFBA66] border-[#3B2314]'
-                    : 'bg-white text-[#3B2314] border-[#E0D4BE] hover:border-[#C89B3C]'
+                    ? 'bg-[#174332] text-[#DFBA66] border-[#174332]'
+                    : 'bg-white text-[#174332] border-[#E0D4BE] hover:border-[#C89B3C]'
                 }`}
               >
                 <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-current' : ''}`} />
               </button>
             </div>
 
-            <p className="text-xs text-[#4A443F]">
-              {isOutOfStock ? (
+            <p className="text-xs text-[#46534A]">
+              {!hasConfiguredWeights ? (
+                <span>Product details are not configured for purchase yet.</span>
+              ) : isUnavailable ? (
+                <span className="text-rose-700 font-semibold">
+                  This product is currently unavailable.
+                </span>
+              ) : isSoldOut ? (
                 <span className="text-rose-700 font-semibold">
                   Currently sold out in {currentWeight.weight}. Select another weight or check back soon.
                 </span>
+              ) : !hasConfiguredVariant ? (
+                <span>Select a weight to continue. Stock availability is confirmed by TALLOW.</span>
+              ) : !hasStockCount ? (
+                <span>Availability is confirmed by TALLOW when your WhatsApp order is received.</span>
               ) : (
                 <span>
                   Stock status:{' '}
                   <strong className="text-emerald-700">
                     {currentWeight.stock} jars available
-                  </strong>{' '}
-                  · Dispatches within 24–48 hours
+                  </strong>
                 </span>
               )}
             </p>
@@ -251,22 +302,22 @@ export default function ProductDetailsPage() {
             <div className="p-3.5 rounded-xl bg-white border border-[#E7DEC9] flex items-center gap-2.5">
               <Flame className="w-4 h-4 text-[#C89B3C] shrink-0" />
               <div>
-                <p className="text-[11px] text-[#4A443F]">Spice Level</p>
-                <p className="text-xs font-bold text-[#1E1C1A]">{product.spiceLevel || 'Medium'}</p>
+                <p className="text-[11px] text-[#46534A]">Spice Level</p>
+                <p className="text-xs font-bold text-[#17251D]">{product.spiceLevel || 'Not specified'}</p>
               </div>
             </div>
             <div className="p-3.5 rounded-xl bg-white border border-[#E7DEC9] flex items-center gap-2.5">
               <Clock className="w-4 h-4 text-[#C89B3C] shrink-0" />
               <div>
-                <p className="text-[11px] text-[#4A443F]">Shelf Life</p>
-                <p className="text-xs font-bold text-[#1E1C1A]">{product.shelfLife || '6 Months'}</p>
+                <p className="text-[11px] text-[#46534A]">Shelf Life</p>
+                <p className="text-xs font-bold text-[#17251D]">{product.shelfLife || 'Not specified'}</p>
               </div>
             </div>
             <div className="p-3.5 rounded-xl bg-white border border-[#E7DEC9] flex items-center gap-2.5 col-span-2 sm:col-span-1">
               <Truck className="w-4 h-4 text-[#C89B3C] shrink-0" />
               <div>
-                <p className="text-[11px] text-[#4A443F]">Free Shipping</p>
-                <p className="text-xs font-bold text-[#1E1C1A]">
+                <p className="text-[11px] text-[#46534A]">Free Shipping</p>
+                <p className="text-xs font-bold text-[#17251D]">
                   Above {formatCurrency(settings.freeShippingThreshold)}
                 </p>
               </div>
@@ -276,24 +327,26 @@ export default function ProductDetailsPage() {
           {/* Full Description & Ingredients */}
           <div className="space-y-5 pt-2">
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#3B2314]">
+              <h2 className="font-display text-2xl font-bold text-[#174332]">
                 Craft &amp; Tasting Notes
               </h2>
-              <p className="mt-2 text-sm text-[#4A443F] leading-relaxed">
-                {product.description}
-              </p>
+              {product.description && (
+                <p className="mt-2 text-sm text-[#46534A] leading-relaxed">
+                  {product.description}
+                </p>
+              )}
             </div>
 
             {ingredientsList.length > 0 && (
               <div>
-                <h3 className="font-display text-xl font-bold text-[#3B2314] mb-2.5">
+                <h3 className="font-display text-xl font-bold text-[#174332] mb-2.5">
                   Pure Ingredients
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {ingredientsList.map((ing) => (
                     <span
                       key={ing}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-[#E7DEC9] text-xs font-medium text-[#3B2314]"
+                      className="px-3 py-1.5 rounded-xl bg-white border border-[#E7DEC9] text-xs font-medium text-[#174332]"
                     >
                       {ing}
                     </span>
@@ -303,9 +356,9 @@ export default function ProductDetailsPage() {
             )}
 
             <div className="p-4 rounded-xl bg-[#F1E9DC] border border-[#E0D4BE] flex items-start gap-3">
-              <ShieldCheck className="w-5 h-5 text-[#3B2314] shrink-0 mt-0.5" />
-              <p className="text-xs text-[#4A443F] leading-relaxed">
-                <strong className="text-[#3B2314]">Storage Tip:</strong> Always use a clean,
+              <ShieldCheck className="w-5 h-5 text-[#174332] shrink-0 mt-0.5" />
+              <p className="text-xs text-[#46534A] leading-relaxed">
+                <strong className="text-[#174332]">Storage Tip:</strong> Always use a clean,
                 dry spoon. Keep the oil layer covering the meat/fish pieces for lasting
                 freshness. Refrigeration recommended after opening in humid climates.
               </p>
@@ -317,7 +370,7 @@ export default function ProductDetailsPage() {
       {/* Related Products */}
       {related.length > 0 && (
         <section className="mt-16 pt-12 border-t border-[#E7DEC9]">
-          <h2 className="font-display text-3xl font-bold text-[#1E1C1A] mb-6">
+          <h2 className="font-display text-3xl font-bold text-[#17251D] mb-6">
             More From {product.category}
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">

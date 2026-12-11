@@ -1,14 +1,18 @@
 import { useState } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
+import { Instagram, Mail, Phone, Send, CheckCircle2 } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../../lib/firebase';
 import { useStore } from '../../context/StoreContext';
 import { useCart } from '../../context/CartContext';
 import PageHeader from '../../components/common/PageHeader';
 
+const INSTAGRAM_URL = 'https://www.instagram.com/tallow_pickles?evlk=MW1neDF3ZmpjOTJ1Zg==';
+
 export default function ContactPage() {
   const { settings } = useStore();
   const { addToast } = useCart();
+  const supportPhone = settings.supportPhone || '';
+  const phoneHref = supportPhone.replace(/[^\d+]/g, '');
 
   const [form, setForm] = useState({
     name: '',
@@ -51,37 +55,54 @@ export default function ContactPage() {
       <PageHeader
         eyebrow="We’re Here To Help"
         title="Contact Us"
-        subtitle="Questions about bulk gifting, wholesale partnerships, or an existing jar order? Reach out to the TELLOW concierge team."
+        subtitle="Questions about bulk gifting, wholesale partnerships, or an existing jar order? Reach out to the TALLOW concierge team."
         breadcrumbs={[{ label: 'Contact Us' }]}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5 space-y-5">
           <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-5">
-            <h2 className="font-display text-2xl font-bold text-[#3B2314]">
+            <h2 className="font-display text-2xl font-bold text-[#174332]">
               Direct Contact Channels
             </h2>
             <div className="space-y-4 text-sm">
               <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-[#C89B3C] shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-bold text-[#1E1C1A]">Kitchen &amp; Office</p>
-                  <p className="text-[#4A443F] mt-0.5">{settings.address}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-[#C89B3C] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-[#1E1C1A]">Phone &amp; WhatsApp</p>
-                  <p className="text-[#4A443F] mt-0.5">{settings.supportPhone}</p>
-                  <p className="text-xs text-[#4A443F]/75">Mon – Sat, 9:30 AM – 6:30 PM IST</p>
+                  <p className="font-bold text-[#17251D]">Phone</p>
+                  <a
+                    href={`tel:${phoneHref}`}
+                    className="text-[#46534A] mt-0.5 inline-block hover:text-[#174332]"
+                  >
+                    {supportPhone}
+                  </a>
+                  <p className="text-xs text-[#46534A]/75">Mon – Sat, 9:30 AM – 6:30 PM IST</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Mail className="w-5 h-5 text-[#C89B3C] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-[#1E1C1A]">Customer Support Email</p>
-                  <p className="text-[#4A443F] mt-0.5">{settings.supportEmail}</p>
+                  <p className="font-bold text-[#17251D]">Customer Support Email</p>
+                  <a
+                    href={`mailto:${settings.supportEmail}`}
+                    className="text-[#46534A] mt-0.5 inline-block hover:text-[#174332]"
+                  >
+                    {settings.supportEmail}
+                  </a>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Instagram className="w-5 h-5 text-[#C89B3C] shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-[#17251D]">Instagram</p>
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#46534A] mt-0.5 inline-block hover:text-[#174332]"
+                  >
+                    @tallow_pickles
+                  </a>
                 </div>
               </div>
             </div>
@@ -90,7 +111,7 @@ export default function ContactPage() {
 
         <div className="lg:col-span-7">
           <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 sm:p-8">
-            <h2 className="font-display text-2xl font-bold text-[#3B2314] mb-5">
+            <h2 className="font-display text-2xl font-bold text-[#174332] mb-5">
               Send Us a Message
             </h2>
 
@@ -104,7 +125,7 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
                     Your Name *
                   </label>
                   <input
@@ -116,7 +137,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
                     Email Address *
                   </label>
                   <input
@@ -131,7 +152,7 @@ export default function ContactPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
                     Phone Number
                   </label>
                   <input
@@ -142,7 +163,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
                     Topic
                   </label>
                   <select
@@ -159,7 +180,7 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#3B2314] mb-1.5">
+                <label className="block text-xs font-semibold text-[#174332] mb-1.5">
                   Message *
                 </label>
                 <textarea
@@ -175,7 +196,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-sm font-bold hover:bg-[#5A3823] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#174332] text-[#FAF6F0] text-sm font-bold hover:bg-[#285A3F] transition-colors cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 <span>{submitting ? 'Sending...' : 'Send Inquiry'}</span>

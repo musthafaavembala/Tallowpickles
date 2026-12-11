@@ -38,7 +38,19 @@ export default function AdminDashboardPage() {
 
   const threshold = Number(settings.lowStockThreshold || 10);
   const lowStockProducts = products.filter((p) =>
-    p.weights?.some((w) => (Number(w.stock) || 0) <= threshold)
+    p.weights?.some(
+      (w) =>
+        w.stock !== undefined &&
+        w.stock !== null &&
+        w.stock !== '' &&
+        Number(w.stock) <= threshold
+    )
+  );
+  const hasUnconfiguredStock = products.some((product) =>
+    product.weights?.some(
+      (weight) =>
+        weight.stock === undefined || weight.stock === null || weight.stock === ''
+    )
   );
 
   const stats = [
@@ -61,7 +73,7 @@ export default function AdminDashboardPage() {
       value: totalProducts,
       sub: `${publishedCount} published live`,
       icon: Package,
-      accent: 'bg-stone-100 text-[#3B2314]',
+      accent: 'bg-stone-100 text-[#174332]',
     },
     {
       label: 'Total Customers',
@@ -97,16 +109,16 @@ export default function AdminDashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-[#1E1C1A]">
+          <h1 className="font-display text-3xl font-bold text-[#17251D]">
             Dashboard Overview
           </h1>
-          <p className="text-sm text-[#4A443F]">
-            Live operational snapshot for TELLOW Artisanal Pickles.
+          <p className="text-sm text-[#46534A]">
+            Live operational snapshot for TALLOW Artisanal Pickles.
           </p>
         </div>
         <Link
           to="/admin/products/new"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3B2314] text-[#FAF6F0] text-sm font-semibold hover:bg-[#5A3823] transition-colors w-fit"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-sm font-semibold hover:bg-[#285A3F] transition-colors w-fit"
         >
           <PlusCircle className="w-4 h-4" />
           Add New Product
@@ -123,13 +135,13 @@ export default function AdminDashboardPage() {
               className="bg-white rounded-2xl border border-[#E7DEC9] p-5 flex items-start justify-between gap-3 shadow-sm"
             >
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#4A443F]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#46534A]">
                   {s.label}
                 </p>
-                <p className="text-2xl sm:text-3xl font-bold text-[#1E1C1A] mt-1.5">
+                <p className="text-2xl sm:text-3xl font-bold text-[#17251D] mt-1.5">
                   {s.value}
                 </p>
-                <p className="text-xs text-[#4A443F]/75 mt-1">{s.sub}</p>
+                <p className="text-xs text-[#46534A]/75 mt-1">{s.sub}</p>
               </div>
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${s.accent}`}>
                 <Icon className="w-5 h-5" />
@@ -143,10 +155,10 @@ export default function AdminDashboardPage() {
         {/* Recent Orders */}
         <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E7DEC9] p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-xl font-bold text-[#1E1C1A]">Recent Orders</h2>
+            <h2 className="font-display text-xl font-bold text-[#17251D]">Recent Orders</h2>
             <Link
               to="/admin/orders"
-              className="text-xs font-bold text-[#3B2314] hover:text-[#A67C24] inline-flex items-center gap-1"
+              className="text-xs font-bold text-[#174332] hover:text-[#A67C24] inline-flex items-center gap-1"
             >
               Manage Orders <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -155,7 +167,7 @@ export default function AdminDashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-[#F1E9DC] text-[#4A443F]">
+                <tr className="border-b border-[#F1E9DC] text-[#46534A]">
                   <th className="pb-2.5 font-semibold">Order ID</th>
                   <th className="pb-2.5 font-semibold">Customer</th>
                   <th className="pb-2.5 font-semibold">Total</th>
@@ -166,10 +178,10 @@ export default function AdminDashboardPage() {
               <tbody className="divide-y divide-[#F1E9DC]">
                 {orders.slice(0, 6).map((order) => (
                   <tr key={order.id}>
-                    <td className="py-3 font-mono font-semibold text-[#3B2314]">
+                    <td className="py-3 font-mono font-semibold text-[#174332]">
                       {order.id}
                     </td>
-                    <td className="py-3 text-[#1E1C1A]">{order.customerName}</td>
+                    <td className="py-3 text-[#17251D]">{order.customerName}</td>
                     <td className="py-3 font-semibold">{formatCurrency(order.totalAmount)}</td>
                     <td className="py-3">
                       <span
@@ -180,7 +192,7 @@ export default function AdminDashboardPage() {
                         {order.orderStatus}
                       </span>
                     </td>
-                    <td className="py-3 text-[#4A443F]">{formatDate(order.createdAt)}</td>
+                    <td className="py-3 text-[#46534A]">{formatDate(order.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -191,38 +203,49 @@ export default function AdminDashboardPage() {
         {/* Low Stock Alert */}
         <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E7DEC9] p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-xl font-bold text-[#1E1C1A]">
+            <h2 className="font-display text-xl font-bold text-[#17251D]">
               Low Stock Watchlist
             </h2>
             <Link
               to="/admin/inventory"
-              className="text-xs font-bold text-[#3B2314] hover:text-[#A67C24] inline-flex items-center gap-1"
+              className="text-xs font-bold text-[#174332] hover:text-[#A67C24] inline-flex items-center gap-1"
             >
               Update Stock <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           {lowStockProducts.length === 0 ? (
-            <p className="text-sm text-[#4A443F] py-6 text-center">
-              All product packs are well stocked above {threshold} units.
+            <p className="text-sm text-[#46534A] py-6 text-center">
+              {hasUnconfiguredStock
+                ? 'Stock counts are not configured for all product packs.'
+                : `All configured product packs are above ${threshold} units.`}
             </p>
           ) : (
             <div className="space-y-3">
               {lowStockProducts.map((p) => {
-                const lowPacks = p.weights.filter((w) => (Number(w.stock) || 0) <= threshold);
+                const lowPacks = p.weights.filter(
+                  (w) =>
+                    w.stock !== undefined &&
+                    w.stock !== null &&
+                    w.stock !== '' &&
+                    Number(w.stock) <= threshold
+                );
                 return (
                   <div
                     key={p.id}
                     className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#1E1C1A] truncate">{p.name}</p>
+                      <p className="text-sm font-bold text-[#17251D] truncate">{p.name}</p>
                       <p className="text-xs text-rose-700 font-medium mt-0.5">
                         {lowPacks.map((w) => `${w.weight}: ${w.stock} left`).join(' · ')}
                       </p>
                     </div>
-                    <span className="text-xs font-semibold text-[#4A443F] shrink-0">
-                      Total: {getTotalStock(p)}
+                    <span className="text-xs font-semibold text-[#46534A] shrink-0">
+                      Total:{' '}
+                      {getTotalStock(p) === null
+                        ? 'Not configured'
+                        : getTotalStock(p)}
                     </span>
                   </div>
                 );
