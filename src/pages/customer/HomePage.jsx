@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -10,12 +11,30 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import OptimizedImage from '../../components/common/OptimizedImage';
+import CustomerReviewsSection from '../../components/customer/CustomerReviewsSection';
 import beefImage from '../../images/beef.jpeg';
 
 export default function HomePage() {
   const { publishedProducts, categories } = useStore();
+  const [introLanguage, setIntroLanguage] = useState('en');
 
   const activeCategories = categories.filter((c) => c.active !== false);
+  const introduction = {
+    en: {
+      heading: 'Welcome to TALLOW',
+      subheading: 'Homemade Kerala Pickles, Made with Love.',
+      description:
+        'Bring home the authentic taste of Kerala with TALLOW. Our Chicken, Beef and Toona Fish Pickles are homemade with traditional Kerala spices and a passion for authentic flavours. Every jar is prepared with care to bring you the warmth, taste and goodness of homemade pickles.',
+      tagline: 'Homemade with Care. Packed with Traditional Flavour.',
+    },
+    ml: {
+      heading: 'TALLOW-ലേക്ക് സ്വാഗതം',
+      subheading: 'സ്നേഹത്തോടെ തയ്യാറാക്കുന്ന നാടൻ കേരള അച്ചാറുകൾ.',
+      description:
+        'കേരളത്തിന്റെ തനതായ രുചി ഇനി TALLOW-ലൂടെ നിങ്ങളുടെ വീട്ടിലും. പരമ്പരാഗത കേരള മസാലകൾ ചേർത്ത് വീട്ടിൽ തന്നെ തയ്യാറാക്കുന്ന ചിക്കൻ, ബീഫ്, ടൂണ ഫിഷ് അച്ചാറുകൾ. ഓരോ കുപ്പിയും ഏറെ ശ്രദ്ധയോടെയും സ്നേഹത്തോടെയും തയ്യാറാക്കുന്നു. നാടൻ രുചിയും വീട്ടിലെ ഭക്ഷണത്തിന്റെ സ്നേഹവും ഓരോ സ്പൂണിലും ആസ്വദിക്കാം.',
+      tagline: 'സ്നേഹത്തോടെ വീട്ടിൽ തയ്യാറാക്കിയത്. നാടൻ രുചിയോടെ നിറച്ചത്.',
+    },
+  }[introLanguage];
 
   return (
     <div className="overflow-x-hidden">
@@ -111,20 +130,32 @@ export default function HomePage() {
       </section>
 
       {/* 2. BRAND INTRODUCTION */}
-      <section className="py-14 sm:py-16 bg-[#FAF6F0] border-b border-[#E7DEC9]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-4">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#A67C24]">
-            Welcome to TALLOW
-          </p>
+      <section
+        lang={introLanguage}
+        className="py-14 sm:py-16 bg-[#FAF6F0] border-b border-[#E7DEC9]"
+      >
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pb-12 text-center space-y-4">
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#174332]">
-            Heirloom Non-Veg Pickles, Elevated for the Modern Indian Table
+            {introduction.heading}
           </h2>
-          <p className="text-sm sm:text-base text-[#46534A] leading-relaxed">
-            Born from coastal spice traditions and slow-simmered in small monitored batches,
-            TALLOW brings restaurant-grade hygiene and uncompromising home-kitchen warmth to
-            every jar. Whether paired with steamed matta rice, crispy parotta, or midnight
-            curd rice, one spoon transforms every meal.
+          <p className="text-base sm:text-lg font-semibold text-[#A67C24]">
+            {introduction.subheading}
           </p>
+          <p className="text-sm sm:text-base text-[#46534A] leading-relaxed">
+            {introduction.description}
+          </p>
+          <p className="text-sm font-semibold italic text-[#174332]">
+            {introduction.tagline}
+          </p>
+          <button
+            type="button"
+            aria-label={introLanguage === 'en' ? 'Switch to Malayalam' : 'Switch to English'}
+            title={introLanguage === 'en' ? 'Switch to Malayalam' : 'Switch to English'}
+            onClick={() => setIntroLanguage((language) => (language === 'en' ? 'ml' : 'en'))}
+            className="absolute bottom-0 right-4 sm:right-6 h-10 w-10 rounded-full border border-[#C89B3C]/60 bg-[#174332] text-[#DFBA66] font-bold text-sm shadow-sm transition-all hover:scale-105 hover:bg-[#285A3F] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C] focus-visible:ring-offset-2"
+          >
+            {introLanguage === 'en' ? 'മ' : 'EN'}
+          </button>
         </div>
       </section>
 
@@ -190,7 +221,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. WHY CHOOSE TALLOW */}
+      <CustomerReviewsSection />
+
+      {/* 5. WHY CHOOSE TALLOW */}
       <section className="py-16 sm:py-20 bg-[#174332] text-[#FAF6F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -243,7 +276,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. FINAL CALLOUT */}
+      {/* 6. FINAL CALLOUT */}
       <section className="pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-[#F1E9DC] border border-[#E0D4BE] p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center md:text-left">

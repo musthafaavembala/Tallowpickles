@@ -1,8 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import {
   INITIAL_CATEGORIES,
-  INITIAL_CUSTOMERS,
-  INITIAL_ORDERS,
   INITIAL_PRODUCTS,
   INITIAL_SETTINGS,
 } from '../data/demoData';
@@ -53,8 +51,8 @@ export function StoreProvider({ children }) {
 
   const [products, setProducts] = useState(isFirebaseConfigured ? [] : INITIAL_PRODUCTS);
   const [categories, setCategories] = useState(isFirebaseConfigured ? [] : INITIAL_CATEGORIES);
-  const [orders, setOrders] = useState(isFirebaseConfigured ? [] : INITIAL_ORDERS);
-  const [customers, setCustomers] = useState(isFirebaseConfigured ? [] : INITIAL_CUSTOMERS);
+  const [orders, setOrders] = useState([]);
+  const [customers, setCustomers] = useState([]);
   const [settings, setSettings] = useState(INITIAL_SETTINGS);
   const [loadingProducts, setLoadingProducts] = useState(isFirebaseConfigured);
 

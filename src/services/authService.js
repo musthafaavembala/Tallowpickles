@@ -1,5 +1,7 @@
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
   signInWithEmailAndPassword,
   signOut,
   sendPasswordResetEmail,
@@ -34,6 +36,17 @@ export async function loginFirebase(email, password) {
   await authPersistenceReady;
   const cred = await signInWithEmailAndPassword(auth, email, password);
   return cred.user;
+}
+
+export async function loginWithGoogleFirebase() {
+  if (!isFirebaseConfigured || !auth) {
+    throw new Error('Google sign-in is unavailable because Firebase is not configured.');
+  }
+  await authPersistenceReady;
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const credential = await signInWithPopup(auth, provider);
+  return credential.user;
 }
 
 export async function logoutFirebase() {

@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   PlusCircle,
   ArrowRight,
+  Star,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
@@ -150,6 +151,28 @@ export default function AdminDashboardPage() {
           );
         })}
       </div>
+
+      <section className="rounded-2xl border border-[#E7DEC9] bg-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FAF6F0] text-[#A67C24]">
+            <Star className="h-5 w-5" />
+          </span>
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#17251D]">
+              Customer Reviews
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#46534A]">
+              Approve or reject submissions and verify purchases against actual WhatsApp order details.
+            </p>
+          </div>
+        </div>
+        <Link
+          to="/admin/reviews"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#174332] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#285A3F]"
+        >
+          Manage Reviews <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Recent Orders */}

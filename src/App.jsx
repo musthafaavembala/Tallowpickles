@@ -30,7 +30,7 @@ import AdminOrdersPage from './pages/admin/AdminOrdersPage';
 import AdminCustomersPage from './pages/admin/AdminCustomersPage';
 import AdminInventoryPage from './pages/admin/AdminInventoryPage';
 import AdminSettingsPage from './pages/admin/AdminSettingsPage';
-import { isFirebaseConfigured } from './lib/firebase';
+import AdminReviewsPage from './pages/admin/AdminReviewsPage';
 
 function AdminRoute({ children }) {
   const { isAdmin, authLoading, user } = useAuth();
@@ -48,24 +48,6 @@ function AdminRoute({ children }) {
 }
 
 export default function App() {
-  if (import.meta.env.PROD && !isFirebaseConfigured) {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-[#FAF6F0] px-4 text-center">
-        <div role="alert" className="max-w-xl rounded-2xl border border-[#E7DEC9] bg-white p-8">
-          <h1 className="font-display text-2xl font-bold text-[#174332]">
-            TALLOW is not configured for production
-          </h1>
-          <p className="mt-3 text-sm leading-6 text-[#46534A]">
-            Firebase is required for live catalog, authentication, and order storage. Configure
-            VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, and
-            VITE_FIREBASE_APP_ID before publishing this build. Demo data and checkout are disabled
-            in production.
-          </p>
-        </div>
-      </main>
-    );
-  }
-
   return (
     <BrowserRouter>
       <CartProvider>
@@ -142,6 +124,7 @@ export default function App() {
                 <Route path="customers" element={<AdminCustomersPage />} />
                 <Route path="inventory" element={<AdminInventoryPage />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
+                <Route path="reviews" element={<AdminReviewsPage />} />
               </Route>
 
               {/* Fallback */}

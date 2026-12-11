@@ -14,6 +14,7 @@ import {
   Menu,
   X,
   Database,
+  Star,
 } from 'lucide-react';
 import TellowLogo from '../brand/TellowLogo';
 import BackButton from '../common/BackButton';
@@ -26,6 +27,7 @@ const ADMIN_NAV = [
   { label: 'Manage Categories', to: '/admin/categories', icon: Tags },
   { label: 'Manage Orders', to: '/admin/orders', icon: ClipboardList },
   { label: 'Manage Customers', to: '/admin/customers', icon: Users },
+  { label: 'Customer Reviews', to: '/admin/reviews', icon: Star },
   { label: 'Manage Inventory', to: '/admin/inventory', icon: Boxes },
   { label: 'Store Settings', to: '/admin/settings', icon: Settings },
 ];

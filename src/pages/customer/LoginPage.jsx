@@ -1,14 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Mail, Lock, ArrowRight, KeyRound } from 'lucide-react';
+import { Mail, Lock, ArrowRight, KeyRound, LoaderCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import TellowLogo from '../../components/brand/TellowLogo';
+import { getGoogleSignInErrorMessage } from '../../utils/authErrors';
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get('redirect') || '/account';
-  const { loginCustomer, sendPasswordReset } = useAuth();
+  const {
+    loginCustomer,
+    sendPasswordReset,
+    signInWithGoogle,
+    authLoading,
+    isFirebaseConfigured,
+    user,
+  } = useAuth();
 
   const [mode, setMode] = useState('login'); // 'login' | 'forgot'
   const [email, setEmail] = useState('');
@@ -16,6 +24,13 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      navigate(redirect, { replace: true });
+    }
+  }, [authLoading, navigate, redirect, user]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -28,6 +43,19 @@ export default function LoginPage() {
       setError(err.message || 'Sign in failed. Please check your credentials.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+      navigate(redirect);
+    } catch (signInError) {
+      setError(getGoogleSignInErrorMessage(signInError));
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -45,6 +73,18 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  if (authLoading) {
+    return (
+      <div
+        role="status"
+        className="min-h-[75vh] flex items-center justify-center gap-2 px-4 text-sm font-semibold text-[#174332]"
+      >
+        <LoaderCircle className="h-5 w-5 animate-spin" />
+        Restoring your TALLOW sign-in…
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
@@ -71,6 +111,36 @@ export default function LoginPage() {
         {message && (
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
             {message}
+          </div>
+        )}
+
+        {mode === 'login' && (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={!isFirebaseConfigured || loading || googleLoading}
+              className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl border border-[#174332] bg-white text-[#174332] font-bold text-sm hover:bg-[#F1E9DC] disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
+            >
+              {googleLoading ? (
+                <LoaderCircle className="h-4 w-4 animate-spin" />
+              ) : (
+                <span aria-hidden="true" className="font-bold text-base">G</span>
+              )}
+              {googleLoading ? 'Connecting to Google…' : 'Continue with Google'}
+            </button>
+            {!isFirebaseConfigured && (
+              <p role="status" className="text-xs leading-relaxed text-amber-900">
+                Google Sign-In is unavailable because Firebase configuration is missing.
+                Configure VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN,
+                VITE_FIREBASE_PROJECT_ID, and VITE_FIREBASE_APP_ID for this deployment.
+              </p>
+            )}
+            <div className="flex items-center gap-3 text-[11px] text-[#697168]">
+              <span className="h-px flex-1 bg-[#E7DEC9]" />
+              <span>or sign in with email</span>
+              <span className="h-px flex-1 bg-[#E7DEC9]" />
+            </div>
           </div>
         )}
 

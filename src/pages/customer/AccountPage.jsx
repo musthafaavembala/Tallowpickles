@@ -10,6 +10,8 @@ import {
   CheckCircle2,
   LogOut,
   Edit3,
+  LoaderCircle,
+  MessageSquareText,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
@@ -22,6 +24,7 @@ import {
   normalizeDeliveryAddress,
   validateDeliveryAddress,
 } from '../../utils/addresses';
+import { getGoogleSignInErrorMessage } from '../../utils/authErrors';
 
 const createEmptyAddressForm = () => ({
   label: 'Home',
@@ -51,6 +54,9 @@ export default function AccountPage() {
     saveAddress,
     deleteAddress,
     logout,
+    signInWithGoogle,
+    authLoading,
+    isGoogleUser,
     isFirebaseConfigured,
   } = useAuth();
   const { publishedProducts, orders } = useStore();
@@ -59,6 +65,8 @@ export default function AccountPage() {
   const [addrForm, setAddrForm] = useState(createEmptyAddressForm);
   const [editingAddressId, setEditingAddressId] = useState('');
   const [addressError, setAddressError] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authActionLoading, setAuthActionLoading] = useState(false);
 
   useEffect(() => {
     const t = searchParams.get('tab');
@@ -117,6 +125,50 @@ export default function AccountPage() {
     setShowAddrForm(true);
   };
 
+  const handleGoogleSignIn = async () => {
+    setAuthError('');
+    setAuthActionLoading(true);
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      setAuthError(getGoogleSignInErrorMessage(error));
+    } finally {
+      setAuthActionLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    setAuthError('');
+    setAuthActionLoading(true);
+    try {
+      await logout();
+    } catch (error) {
+      setAuthError(error.message || 'Could not sign out. Please try again.');
+    } finally {
+      setAuthActionLoading(false);
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div>
+        <PageHeader
+          eyebrow="Customer Portal"
+          title="My Account"
+          subtitle="Restoring your saved sign-in."
+          breadcrumbs={[{ label: 'My Account' }]}
+        />
+        <div
+          role="status"
+          className="min-h-48 flex items-center justify-center gap-2 text-sm font-semibold text-[#174332]"
+        >
+          <LoaderCircle className="h-5 w-5 animate-spin" />
+          Checking your account…
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <PageHeader
@@ -131,6 +183,14 @@ export default function AccountPage() {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        {authError && (
+          <p
+            role="alert"
+            className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
+          >
+            {authError}
+          </p>
+        )}
         {/* Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-[#E7DEC9] pb-4">
           <div className="flex flex-wrap gap-2">
@@ -170,10 +230,16 @@ export default function AccountPage() {
           {user ? (
             <button
               type="button"
-              onClick={logout}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold cursor-pointer"
+              onClick={handleLogout}
+              disabled={authActionLoading}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold cursor-pointer disabled:opacity-60"
             >
-              <LogOut className="w-3.5 h-3.5" /> Sign Out
+              {authActionLoading ? (
+                <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <LogOut className="w-3.5 h-3.5" />
+              )}
+              Sign Out
             </button>
           ) : (
             <Link
@@ -194,6 +260,28 @@ export default function AccountPage() {
               </h2>
               {user ? (
                 <div className="space-y-3 text-sm">
+                  <div className="flex items-center gap-3 pb-3 border-b border-[#F1E9DC]">
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="h-12 w-12 rounded-full border border-[#E0D4BE] object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#174332] text-lg font-bold text-[#DFBA66]">
+                        {(profile?.name || user.displayName || 'T')[0].toUpperCase()}
+                      </span>
+                    )}
+                    <div>
+                      <p className="font-semibold text-[#17251D]">
+                        {profile?.name || user.displayName || 'Customer'}
+                      </p>
+                      <p className="text-xs text-[#46534A]">
+                        {isGoogleUser ? 'Google account' : 'Signed-in customer'}
+                      </p>
+                    </div>
+                  </div>
                   <div>
                     <p className="text-xs text-[#46534A]">Full Name</p>
                     <p className="font-semibold text-[#17251D]">
@@ -215,10 +303,18 @@ export default function AccountPage() {
                     Sign in to save your profile, delivery addresses, and order history across
                     devices.
                   </p>
+                  <button
+                    type="button"
+                    onClick={handleGoogleSignIn}
+                    disabled={!isFirebaseConfigured || authActionLoading}
+                    className="w-full rounded-xl bg-[#174332] px-5 py-2.5 text-xs font-bold text-[#FAF6F0] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {authActionLoading ? 'Connecting to Google…' : 'Continue with Google'}
+                  </button>
                   <div className="flex gap-3">
                     <Link
                       to="/login"
-                      className="px-5 py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-xs font-bold"
+                      className="px-5 py-2.5 rounded-xl border border-[#174332] text-[#174332] text-xs font-bold"
                     >
                       Customer Login
                     </Link>
@@ -245,6 +341,16 @@ export default function AccountPage() {
                   <Package className="w-5 h-5 text-[#C89B3C] mb-2" />
                   <p className="font-bold text-sm text-[#17251D]">Track Orders</p>
                   <p className="text-xs text-[#46534A] mt-0.5">Live delivery status</p>
+                </Link>
+                <Link
+                  to="/#customer-reviews"
+                  className="p-4 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] hover:border-[#C89B3C] transition-colors"
+                >
+                  <MessageSquareText className="w-5 h-5 text-[#C89B3C] mb-2" />
+                  <p className="font-bold text-sm text-[#17251D]">Customer Reviews</p>
+                  <p className="text-xs text-[#46534A] mt-0.5">
+                    Read approved reviews or share your feedback
+                  </p>
                 </Link>
                 <button
                   type="button"

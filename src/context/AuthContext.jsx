@@ -4,6 +4,7 @@ import { auth, authPersistenceReady, isFirebaseConfigured } from '../lib/firebas
 import {
   fetchUserProfile,
   loginFirebase,
+  loginWithGoogleFirebase,
   logoutFirebase,
   registerCustomerFirebase,
   resetPasswordFirebase,
@@ -13,33 +14,24 @@ import {
 import { useCart } from './CartContext';
 
 const AuthContext = createContext(null);
+const INVALID_SESSION_ERROR_CODES = new Set([
+  'auth/invalid-user-token',
+  'auth/user-disabled',
+  'auth/user-not-found',
+  'auth/user-token-expired',
+]);
 
 export function AuthProvider({ children }) {
   const { addToast } = useCart();
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isGoogleUser, setIsGoogleUser] = useState(false);
   const [authLoading, setAuthLoading] = useState(isFirebaseConfigured);
 
-  // In-memory wishlist & addresses for demo mode (or synced with Firestore user doc when live)
+  // Wishlist and addresses stay in memory unless a Firebase account is signed in.
   const [wishlist, setWishlist] = useState([]);
-  const [addresses, setAddresses] = useState([
-    {
-      id: 'addr-demo-1',
-      label: 'Home',
-      fullName: 'Rohan Varghese',
-      phone: '9845011223',
-      houseBuilding: 'Palm Grove Residency',
-      houseNumber: '42',
-      streetLocality: '100 Feet Road, Indiranagar',
-      postOffice: 'Indiranagar',
-      district: 'Bengaluru Urban',
-      state: 'Karnataka',
-      pincode: '560038',
-      landmark: '',
-      isDefault: true,
-    },
-  ]);
+  const [addresses, setAddresses] = useState([]);
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
@@ -60,8 +52,55 @@ export function AuthProvider({ children }) {
           async (firebaseUser) => {
             setAuthLoading(true);
             setIsAdmin(false);
+            setIsGoogleUser(false);
             setUser(firebaseUser);
+            setProfile(null);
+            setWishlist([]);
+            setAddresses([]);
             if (firebaseUser) {
+              let tokenResult;
+              try {
+                tokenResult = await firebaseUser.getIdTokenResult();
+              } catch (error) {
+                if (INVALID_SESSION_ERROR_CODES.has(error.code)) {
+                  try {
+                    await logoutFirebase();
+                  } catch (signOutError) {
+                    addToast(
+                      signOutError.message || 'Could not clear the expired sign-in session.',
+                      'error'
+                    );
+                  }
+                  setUser(null);
+                  setProfile(null);
+                  setWishlist([]);
+                  setAddresses([]);
+                  setAuthLoading(false);
+                  addToast('Your sign-in session is no longer valid. Please sign in again.', 'info');
+                  return;
+                }
+
+                setProfile({
+                  name: firebaseUser.displayName || 'Customer',
+                  email: firebaseUser.email,
+                  phone: '',
+                });
+                setIsGoogleUser(
+                  firebaseUser.providerData.some(
+                    (provider) => provider.providerId === 'google.com'
+                  )
+                );
+                setAuthLoading(false);
+                addToast(
+                  'Your saved sign-in could not be verified. Check your connection and try again.',
+                  'error'
+                );
+                return;
+              }
+
+              setIsGoogleUser(
+                tokenResult?.claims?.firebase?.sign_in_provider === 'google.com'
+              );
               try {
                 const [userDoc, adminStatus] = await Promise.all([
                   fetchUserProfile(firebaseUser.uid),
@@ -77,11 +116,24 @@ export function AuthProvider({ children }) {
                 setWishlist(userDoc?.wishlist || []);
                 setAddresses(userDoc?.addresses || []);
                 setIsAdmin(adminStatus);
-              } catch {
+              } catch (error) {
                 setIsAdmin(false);
+                setProfile({
+                  name: firebaseUser.displayName || 'Customer',
+                  email: firebaseUser.email,
+                  phone: '',
+                });
+                setWishlist([]);
+                setAddresses([]);
+                addToast(
+                  error.message || 'Could not restore your customer profile.',
+                  'error'
+                );
               }
             } else {
               setProfile(null);
+              setWishlist([]);
+              setAddresses([]);
             }
             setAuthLoading(false);
           },
@@ -89,6 +141,9 @@ export function AuthProvider({ children }) {
             setUser(null);
             setProfile(null);
             setIsAdmin(false);
+            setIsGoogleUser(false);
+            setWishlist([]);
+            setAddresses([]);
             setAuthLoading(false);
             addToast(error.message || 'Could not restore your sign-in session.', 'error');
           }
@@ -120,30 +175,21 @@ export function AuthProvider({ children }) {
         return fbUser;
       }
 
-      // Demo session customer sign-in (in-memory only)
-      const demoName = email.split('@')[0].replace(/[._-]/g, ' ');
-      const capitalizedName = demoName
-        .split(' ')
-        .filter(Boolean)
-        .map((w) => w[0].toUpperCase() + w.slice(1))
-        .join(' ');
-
-      const demoUser = {
-        uid: 'demo-user-1',
-        email: email.trim(),
-        displayName: capitalizedName || 'TALLOW Guest',
-      };
-      setUser(demoUser);
-      setProfile({
-        name: demoUser.displayName,
-        email: demoUser.email,
-        phone: '+91 98450 11223',
-      });
-      addToast(`Signed in as ${demoUser.displayName} (Demo Session)`);
-      return demoUser;
+      throw new Error(
+        'Customer sign-in is unavailable without Firebase configuration. You can checkout without an account.'
+      );
     },
     [addToast]
   );
+
+  const signInWithGoogle = useCallback(async () => {
+    if (!isFirebaseConfigured) {
+      throw new Error('Google sign-in is unavailable because Firebase is not configured.');
+    }
+    const fbUser = await loginWithGoogleFirebase();
+    addToast('Signed in with Google.');
+    return fbUser;
+  }, [addToast]);
 
   const registerCustomer = useCallback(
     async ({ name, email, password, phone }) => {
@@ -165,19 +211,9 @@ export function AuthProvider({ children }) {
         return created;
       }
 
-      const demoUser = {
-        uid: `demo-${Date.now()}`,
-        email: email.trim(),
-        displayName: name.trim(),
-      };
-      setUser(demoUser);
-      setProfile({
-        name: name.trim(),
-        email: email.trim(),
-        phone: phone?.trim() || '',
-      });
-      addToast('Account registered for demo session!');
-      return demoUser;
+      throw new Error(
+        'Customer registration is unavailable without Firebase configuration. You can checkout without an account.'
+      );
     },
     [addToast]
   );
@@ -227,6 +263,7 @@ export function AuthProvider({ children }) {
     setUser(null);
     setProfile(null);
     setIsAdmin(false);
+    setIsGoogleUser(false);
     addToast('Signed out successfully', 'info');
   }, [addToast]);
 
@@ -302,11 +339,13 @@ export function AuthProvider({ children }) {
       user,
       profile,
       isAdmin,
+      isGoogleUser,
       authLoading,
       isFirebaseConfigured,
       wishlist,
       addresses,
       loginCustomer,
+      signInWithGoogle,
       registerCustomer,
       sendPasswordReset,
       loginAdmin,
@@ -319,10 +358,12 @@ export function AuthProvider({ children }) {
       user,
       profile,
       isAdmin,
+      isGoogleUser,
       authLoading,
       wishlist,
       addresses,
       loginCustomer,
+      signInWithGoogle,
       registerCustomer,
       sendPasswordReset,
       loginAdmin,

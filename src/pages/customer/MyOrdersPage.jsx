@@ -8,6 +8,7 @@ import {
   XCircle,
   Copy,
   ExternalLink,
+  LoaderCircle,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { useAuth } from '../../context/AuthContext';
@@ -37,7 +38,7 @@ const TRACKING_STEPS = [
 
 export default function MyOrdersPage() {
   const { orders } = useStore();
-  const { user } = useAuth();
+  const { user, authLoading } = useAuth();
   const { addToast } = useCart();
   const [lookupId, setLookupId] = useState('');
   const [copiedOrderId, setCopiedOrderId] = useState('');
@@ -91,7 +92,7 @@ export default function MyOrdersPage() {
               Track by Order ID
             </h2>
             <p className="text-xs text-[#46534A]">
-              Enter your TALLOW Order Reference (e.g., TLW-10428)
+              Enter an order ID shared with you by TALLOW.
             </p>
           </div>
           <div className="relative w-full sm:w-72">
@@ -99,14 +100,22 @@ export default function MyOrdersPage() {
               type="search"
               value={lookupId}
               onChange={(e) => setLookupId(e.target.value)}
-              placeholder="Search TLW-10428..."
+              placeholder="Search by order ID..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
             />
             <Search className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
           </div>
         </div>
 
-        {visibleOrders.length === 0 ? (
+        {authLoading ? (
+          <div
+            role="status"
+            className="flex items-center justify-center gap-2 rounded-2xl border border-[#E7DEC9] bg-white p-10 text-sm font-semibold text-[#174332]"
+          >
+            <LoaderCircle className="h-5 w-5 animate-spin" />
+            Restoring your sign-in…
+          </div>
+        ) : visibleOrders.length === 0 ? (
           <EmptyState
             icon={Package}
             title={user ? 'No orders found' : 'Sign in to view your orders'}

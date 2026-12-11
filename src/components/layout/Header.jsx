@@ -11,6 +11,8 @@ import {
   Package,
   LogOut,
   ShieldCheck,
+  MessageSquareText,
+  LoaderCircle,
 } from 'lucide-react';
 import TellowLogo from '../brand/TellowLogo';
 import { useCart } from '../../context/CartContext';
@@ -19,8 +21,8 @@ import { useStore } from '../../context/StoreContext';
 
 export default function Header() {
   const navigate = useNavigate();
-  const { cartCount } = useCart();
-  const { user, profile, wishlist, isAdmin, logout } = useAuth();
+  const { cartCount, addToast } = useCart();
+  const { user, profile, wishlist, isAdmin, logout, authLoading } = useAuth();
   const { categories } = useStore();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -28,6 +30,7 @@ export default function Header() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const catRef = useRef(null);
   const accountRef = useRef(null);
@@ -51,6 +54,19 @@ export default function Header() {
     setSearchOpen(false);
     setMobileOpen(false);
     navigate(trimmed ? `/shop?q=${encodeURIComponent(trimmed)}` : '/shop');
+  };
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    setAccountMenuOpen(false);
+    setMobileOpen(false);
+    try {
+      await logout();
+    } catch (error) {
+      addToast(error.message || 'Could not sign out. Please try again.', 'error');
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const activeCategories = categories.filter((c) => c.active !== false);
@@ -191,16 +207,33 @@ export default function Header() {
             </Link>
 
             {/* Customer Auth / Account */}
-            {user ? (
+            {authLoading ? (
+              <span
+                role="status"
+                aria-label="Restoring your sign-in"
+                className="inline-flex p-2 text-[#174332]"
+              >
+                <LoaderCircle className="h-5 w-5 animate-spin" />
+              </span>
+            ) : user ? (
               <div className="relative" ref={accountRef}>
                 <button
                   type="button"
                   onClick={() => setAccountMenuOpen((v) => !v)}
                   className="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl bg-white border border-[#E0D4BE] hover:border-[#C89B3C] text-xs sm:text-sm font-medium text-[#174332] transition-colors cursor-pointer"
                 >
-                  <span className="w-6 h-6 rounded-lg bg-[#174332] text-[#DFBA66] flex items-center justify-center text-xs font-bold">
-                    {(profile?.name || user.displayName || user.email || 'T')[0].toUpperCase()}
-                  </span>
+                  {user.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="h-6 w-6 rounded-full border border-[#E0D4BE] object-cover"
+                    />
+                  ) : (
+                    <span className="w-6 h-6 rounded-full bg-[#174332] text-[#DFBA66] flex items-center justify-center text-xs font-bold">
+                      {(profile?.name || user.displayName || user.email || 'T')[0].toUpperCase()}
+                    </span>
+                  )}
                   <span className="hidden sm:inline max-w-[96px] truncate">
                     {profile?.name?.split(' ')[0] || 'Account'}
                   </span>
@@ -231,6 +264,14 @@ export default function Header() {
                       <Package className="w-4 h-4 text-[#C89B3C]" />
                       My Orders
                     </Link>
+                    <Link
+                      to="/#customer-reviews"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#17251D] hover:bg-[#FAF6F0]"
+                    >
+                      <MessageSquareText className="w-4 h-4 text-[#C89B3C]" />
+                      Customer Reviews
+                    </Link>
                     {isAdmin && (
                       <Link
                         to="/admin/dashboard"
@@ -243,14 +284,16 @@ export default function Header() {
                     )}
                     <button
                       type="button"
-                      onClick={() => {
-                        setAccountMenuOpen(false);
-                        logout();
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-rose-700 hover:bg-rose-50 mt-1 cursor-pointer"
+                      onClick={handleLogout}
+                      disabled={loggingOut}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-rose-700 hover:bg-rose-50 mt-1 cursor-pointer disabled:opacity-60"
                     >
-                      <LogOut className="w-4 h-4" />
-                      Sign Out
+                      {loggingOut ? (
+                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <LogOut className="w-4 h-4" />
+                      )}
+                      {loggingOut ? 'Signing Out…' : 'Sign Out'}
                     </button>
                   </div>
                 )}
@@ -261,7 +304,7 @@ export default function Header() {
                 className="inline-flex items-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl bg-[#174332] text-[#FAF6F0] hover:bg-[#285A3F] text-xs sm:text-sm font-semibold transition-colors"
               >
                 <User className="w-4 h-4" />
-                <span className="hidden sm:inline">Login</span>
+                <span className="hidden sm:inline">Sign In</span>
               </Link>
             )}
           </div>
@@ -375,18 +418,68 @@ export default function Header() {
                 >
                   My Orders & Tracking
                 </Link>
+                <Link
+                  to="/#customer-reviews"
+                  onClick={() => setMobileOpen(false)}
+                  className="px-3 py-2.5 rounded-xl text-base font-medium text-[#17251D] hover:bg-white"
+                >
+                  Customer Reviews
+                </Link>
               </nav>
             </div>
 
             <div className="p-5 border-t border-[#E7DEC9] bg-white space-y-2.5">
-              {user ? (
-                <Link
-                  to="/account"
-                  onClick={() => setMobileOpen(false)}
-                  className="block w-full py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-center text-sm font-semibold"
-                >
-                  My Account
-                </Link>
+              {authLoading ? (
+                <p role="status" className="py-2 text-center text-xs text-[#46534A]">
+                  Restoring your sign-in…
+                </p>
+              ) : user ? (
+                <>
+                  <div className="flex items-center gap-3 pb-2">
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="h-9 w-9 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#174332] font-bold text-[#DFBA66]">
+                        {(profile?.name || user.displayName || 'T')[0].toUpperCase()}
+                      </span>
+                    )}
+                    <span className="min-w-0 truncate text-sm font-semibold text-[#17251D]">
+                      {profile?.name || user.displayName || 'Customer'}
+                    </span>
+                  </div>
+                  <Link
+                    to="/account"
+                    onClick={() => setMobileOpen(false)}
+                    className="block w-full py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-center text-sm font-semibold"
+                  >
+                    My Account
+                  </Link>
+                  <Link
+                    to="/#customer-reviews"
+                    onClick={() => setMobileOpen(false)}
+                    className="block w-full py-2.5 rounded-xl border border-[#174332] text-[#174332] text-center text-sm font-semibold"
+                  >
+                    Customer Reviews
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    className="inline-flex w-full items-center justify-center gap-2 py-2.5 rounded-xl border border-rose-200 text-rose-700 text-sm font-semibold disabled:opacity-60"
+                  >
+                    {loggingOut ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <LogOut className="h-4 w-4" />
+                    )}
+                    {loggingOut ? 'Signing Out…' : 'Sign Out'}
+                  </button>
+                </>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5">
                   <Link
@@ -394,7 +487,7 @@ export default function Header() {
                     onClick={() => setMobileOpen(false)}
                     className="py-2.5 rounded-xl bg-[#174332] text-[#FAF6F0] text-center text-sm font-semibold"
                   >
-                    Login
+                    Google Sign-In
                   </Link>
                   <Link
                     to="/register"

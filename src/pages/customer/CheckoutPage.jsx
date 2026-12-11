@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   MapPin,
   Truck,
@@ -26,7 +26,7 @@ import {
 
 export default function CheckoutPage() {
   const { items: cartItems, clearCart } = useCart();
-  const { user, profile, addresses, saveAddress, authLoading } = useAuth();
+  const { user, profile, addresses, saveAddress } = useAuth();
   const { settings, products, loadingProducts } = useStore();
   const savedAddresses = user?.uid ? addresses : [];
   const checkoutItems = cartItems.map((item) => {
@@ -102,18 +102,6 @@ export default function CheckoutPage() {
   const totalAmount = subtotal + shippingCharge;
   const selectedSavedAddress = savedAddresses.find((address) => address.id === selectedAddressId);
   const addressToReview = useNewAddress ? form : selectedSavedAddress;
-
-  if (authLoading) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center text-sm font-semibold text-[#174332]">
-        Checking your sign-in...
-      </div>
-    );
-  }
-
-  if (!user?.uid) {
-    return <Navigate to="/login?redirect=%2Fcheckout" replace />;
-  }
 
   if (loadingProducts) {
     return (

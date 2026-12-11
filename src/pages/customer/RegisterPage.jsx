@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Phone, Lock, ArrowRight } from 'lucide-react';
+import { User, Mail, Phone, Lock, ArrowRight, LoaderCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import TellowLogo from '../../components/brand/TellowLogo';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { registerCustomer } = useAuth();
+  const { registerCustomer, authLoading, user } = useAuth();
 
   const [form, setForm] = useState({
     name: '',
@@ -17,6 +17,12 @@ export default function RegisterPage() {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      navigate('/account', { replace: true });
+    }
+  }, [authLoading, navigate, user]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,6 +43,18 @@ export default function RegisterPage() {
       setLoading(false);
     }
   };
+
+  if (authLoading) {
+    return (
+      <div
+        role="status"
+        className="min-h-[75vh] flex items-center justify-center gap-2 px-4 text-sm font-semibold text-[#174332]"
+      >
+        <LoaderCircle className="h-5 w-5 animate-spin" />
+        Restoring your TALLOW sign-in…
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">

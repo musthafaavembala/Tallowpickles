@@ -20,6 +20,68 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isGoogleAccount() {
+      return isSignedIn()
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function hasValidCustomerReview(data) {
+      return data.keys().hasOnly([
+          'customerName',
+          'customerPhotoUrl',
+          'productName',
+          'rating',
+          'feedback',
+          'status',
+          'verifiedPurchase',
+          'createdAt'
+        ])
+        && data.keys().hasAll([
+          'customerName',
+          'customerPhotoUrl',
+          'productName',
+          'rating',
+          'feedback',
+          'status',
+          'verifiedPurchase',
+          'createdAt'
+        ])
+        && data.customerName is string
+        && data.customerName.size() > 0
+        && data.customerName.size() <= 100
+        && data.customerName == request.auth.token.get('name', '')
+        && data.customerPhotoUrl is string
+        && data.customerPhotoUrl.size() <= 2048
+        && data.customerPhotoUrl == request.auth.token.get('picture', '')
+        && data.productName in [
+          'Chicken Pickle',
+          'Beef Pickle',
+          'Toona Fish Pickle'
+        ]
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.feedback is string
+        && data.feedback.size() > 0
+        && data.feedback.size() <= 1500
+        && data.status == 'pending'
+        && data.verifiedPurchase == false
+        && data.createdAt == request.time;
+    }
+
+    function hasValidReviewModeration() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'verifiedPurchase',
+          'moderatedAt',
+          'moderatedBy'
+        ])
+        && request.resource.data.status in ['pending', 'approved', 'rejected']
+        && request.resource.data.verifiedPurchase is bool
+        && request.resource.data.moderatedAt == request.time
+        && request.resource.data.moderatedBy == request.auth.uid;
+    }
+
     function hasValidOrderTracking(data) {
       return (!('courierCompany' in data)
           || data.courierCompany == ''
@@ -97,11 +159,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Reviews: Public read, signed-in user create
+    // Approved reviews are public; Google-authenticated customers can submit pending reviews.
     match /reviews/{reviewId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if isAdmin();
+      allow read: if isAdmin() || resource.data.status == 'approved';
+      allow create: if isGoogleAccount() && hasValidCustomerReview(request.resource.data);
+      allow update: if isAdmin() && hasValidReviewModeration();
+      allow delete: if isAdmin();
+    }
+
+    // Review email delivery markers are managed only by the Cloud Function.
+    match /reviewNotificationDeliveries/{deliveryId} {
+      allow read, write: if false;
     }
 
     // Contact messages: Anyone can submit, Admin can read/manage
