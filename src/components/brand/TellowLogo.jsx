@@ -7,9 +7,9 @@ export default function TellowLogo({
   to = '/',
 }) {
   const sizeMap = {
-    sm: 'h-12 sm:h-14 w-auto',
-    md: 'h-14 sm:h-16 w-auto',
-    lg: 'h-20 sm:h-24 w-auto',
+    sm: 'w-12 h-12 sm:w-14 sm:h-14',
+    md: 'w-14 h-14 sm:w-16 sm:h-16',
+    lg: 'w-20 h-20 sm:w-24 sm:h-24',
   };
 
   const logoSize = sizeMap[size] || sizeMap.md;
@@ -18,7 +18,7 @@ export default function TellowLogo({
     <img
       src="/images/tallow-logo.png"
       alt="TALLOW"
-      className={`${logoSize} max-w-[70vw] object-contain shrink-0`}
+      className={`${logoSize} max-w-[70vw] rounded-full object-contain shrink-0`}
     />
   );
 
