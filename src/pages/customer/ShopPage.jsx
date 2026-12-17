@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import ProductCard from '../../components/common/ProductCard';
+import ProductShelf from '../../components/common/ProductShelf';
 import PageHeader from '../../components/common/PageHeader';
 import EmptyState from '../../components/common/EmptyState';
 import { getStartingPrice } from '../../utils/formatters';
@@ -84,7 +84,7 @@ export default function ShopPage({ forcedCategorySlug = null }) {
   };
 
   return (
-    <div>
+    <div className="bg-[#FAF9F5]">
       <PageHeader
         eyebrow={currentCategoryObj ? 'Category Collection' : 'TALLOW Pantry'}
         title={currentCategoryObj ? currentCategoryObj.name : 'Shop All Artisanal Pickles'}
@@ -99,46 +99,40 @@ export default function ShopPage({ forcedCategorySlug = null }) {
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {/* Search */}
-        <div className="bg-white rounded-2xl border border-[#E7DEC9] p-4 sm:p-5 mb-8">
+        <div className="bg-white rounded-lg border border-[#E4E4DE] p-4 sm:p-5 mb-8">
           <div className="relative max-w-md">
             <input
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by pickle name, spice, or ingredient..."
-              className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#FAF6F0] border border-[#E0D4BE] rounded-xl focus:outline-none focus:border-[#C89B3C]"
+              className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#FAF9F5] border border-[#E4E4DE] rounded-md text-[#1C1B18] focus:outline-none focus:border-[#174332]"
             />
-            <Search className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#636159] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
           </div>
         </div>
 
         {/* Results Meta */}
-        <div className="flex items-center justify-between mb-6 text-sm text-[#46534A]">
+        <div className="flex items-center justify-between mb-6 text-sm text-[#636159]">
           <p>
-            Showing <span className="font-bold text-[#17251D]">{filteredProducts.length}</span>{' '}
+            Showing <span className="font-semibold text-[#1C1B18]">{filteredProducts.length}</span>{' '}
             {filteredProducts.length === 1 ? 'product' : 'products'}
           </p>
           {(searchTerm || sortBy !== 'featured') && (
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#174332] hover:text-[#A67C24] cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#174332] hover:underline cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" /> Clear Filters
+              <X className="w-3.5 h-3.5" strokeWidth={1.5} /> Clear Filters
             </button>
           )}
         </div>
 
-        {/* Product Grid */}
-        {loadingProducts ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-96 rounded-2xl skeleton-shimmer" />
-            ))}
-          </div>
-        ) : filteredProducts.length === 0 ? (
+        {/* Product Catalog (20% Peek Slider on Mobile, Grid on Desktop, Warm Skeletons) */}
+        {!loadingProducts && filteredProducts.length === 0 ? (
           <EmptyState
             icon={Search}
             title="No matching pickles found"
@@ -147,11 +141,7 @@ export default function ShopPage({ forcedCategorySlug = null }) {
             onAction={clearFilters}
           />
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <ProductShelf products={filteredProducts} loading={loadingProducts} />
         )}
       </div>
     </div>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Award, ChefHat, Flame, HeartHandshake, ShieldCheck } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import OptimizedImage from '../../components/common/OptimizedImage';
+import Reveal from '../../components/common/Reveal';
 import beefImage from '../../images/beef.jpeg';
 
 export default function AboutPage() {
@@ -14,21 +15,21 @@ export default function AboutPage() {
         breadcrumbs={[{ label: 'About Us' }]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-5">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#A67C24]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-[52px] md:py-[88px] space-y-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <Reveal className="lg:col-span-6 space-y-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#174332]">
               The TALLOW Story
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#174332]">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#1C1B18]">
               Crafted Like Home, Sealed For the World
             </h2>
-            <p className="text-sm sm:text-base text-[#46534A] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#636159] leading-[1.65]">
               TALLOW began with a simple frustration: finding authentic, restaurant-clean Beef,
               Chicken, and Toona Fish pickles that tasted genuinely homemade—without synthetic
               preservatives, excessive vinegar sharpness, or filler bones.
             </p>
-            <p className="text-sm sm:text-base text-[#46534A] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#636159] leading-[1.65]">
               Every jar of TALLOW is cooked in small batches using 100% hand-trimmed boneless
               cuts, cold-pressed gingelly and groundnut oils, Tellicherry black peppercorns,
               Guntur &amp; Kashmiri chillies, and fresh curry leaves. We rest each batch so the
@@ -37,25 +38,25 @@ export default function AboutPage() {
             <div className="pt-2">
               <Link
                 to="/shop"
-                className="inline-flex items-center px-6 py-3 rounded-xl bg-[#174332] text-[#FAF6F0] text-sm font-bold hover:bg-[#285A3F] transition-colors"
+                className="inline-flex items-center px-6 py-3 rounded-md bg-[#174332] text-[#FAF9F5] text-sm font-medium hover:bg-[#113326] active:scale-[0.98] transition-all"
               >
                 Explore Our Pickles →
               </Link>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl overflow-hidden border border-[#E7DEC9] shadow-lg aspect-[4/3]">
+          <Reveal delayMs={90} className="lg:col-span-6">
+            <div className="rounded-lg overflow-hidden border border-[#E4E4DE] bg-white aspect-[4/3]">
               <OptimizedImage
                 src={beefImage}
                 alt="TALLOW Beef Pickle"
                 containerClassName="w-full h-full"
               />
             </div>
-          </div>
+          </Reveal>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#E4E4DE] bg-white">
           {[
             {
               icon: ChefHat,
@@ -82,24 +83,24 @@ export default function AboutPage() {
             return (
               <div
                 key={val.title}
-                className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-2.5"
+                className="border-r border-b border-[#E4E4DE] p-6 space-y-2.5"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#FAF6F0] text-[#C89B3C] flex items-center justify-center">
-                  <Icon className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-full border border-[#E4E4DE] bg-[#FAF9F5] text-[#174332] flex items-center justify-center">
+                  <Icon className="w-4 h-4" strokeWidth={1.5} />
                 </div>
-                <h3 className="font-display text-xl font-bold text-[#174332]">{val.title}</h3>
-                <p className="text-sm text-[#46534A] leading-relaxed">{val.text}</p>
+                <h3 className="font-display text-lg font-semibold text-[#1C1B18]">{val.title}</h3>
+                <p className="text-sm text-[#636159] leading-relaxed">{val.text}</p>
               </div>
             );
           })}
         </div>
 
-        <div className="bg-[#174332] text-[#FAF6F0] rounded-3xl p-8 sm:p-12 text-center space-y-4">
-          <Award className="w-8 h-8 text-[#DFBA66] mx-auto" />
-          <h3 className="font-display text-3xl font-bold">
+        <div className="bg-white border border-[#E4E4DE] rounded-lg p-8 sm:p-12 text-center space-y-3">
+          <Award className="w-7 h-7 text-[#174332] mx-auto" strokeWidth={1.5} />
+          <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#1C1B18]">
             &ldquo;Authentic Taste. Premium Quality.&rdquo;
           </h3>
-          <p className="text-sm text-[#FAF6F0]/75 max-w-xl mx-auto">
+          <p className="text-sm text-[#636159] max-w-xl mx-auto">
             Explore Beef, Chicken, and Toona Fish Pickle from the TALLOW collection.
           </p>
         </div>

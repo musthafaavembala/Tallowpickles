@@ -78,9 +78,9 @@ export default function LoginPage() {
     return (
       <div
         role="status"
-        className="min-h-[75vh] flex items-center justify-center gap-2 px-4 text-sm font-semibold text-[#174332]"
+        className="min-h-[75vh] flex items-center justify-center gap-2 px-4 text-sm font-medium text-[#174332]"
       >
-        <LoaderCircle className="h-5 w-5 animate-spin" />
+        <LoaderCircle className="h-5 w-5 animate-spin" strokeWidth={1.5} />
         Restoring your TALLOW sign-in…
       </div>
     );
@@ -88,15 +88,15 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-white rounded-3xl border border-[#E7DEC9] p-7 sm:p-9 shadow-sm space-y-6">
+      <div className="w-full max-w-md bg-white rounded-lg border border-[#E4E4DE] p-7 sm:p-9 space-y-6">
         <div className="text-center space-y-2">
           <div className="flex justify-center">
             <TellowLogo variant="light" size="sm" />
           </div>
-          <h1 className="font-display text-3xl font-bold text-[#17251D] pt-2">
+          <h1 className="font-display text-3xl font-semibold text-[#1C1B18] pt-2">
             {mode === 'login' ? 'Customer Sign In' : 'Reset Password'}
           </h1>
-          <p className="text-xs sm:text-sm text-[#46534A]">
+          <p className="text-xs sm:text-sm text-[#636159]">
             {mode === 'login'
               ? 'Access your saved addresses and wishlist. New order requests are sent through WhatsApp.'
               : 'Enter your registered email to receive password reset instructions.'}
@@ -104,12 +104,12 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
+          <div className="p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
             {error}
           </div>
         )}
         {message && (
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
+          <div className="p-3 rounded-md bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
             {message}
           </div>
         )}
@@ -120,12 +120,12 @@ export default function LoginPage() {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={!isFirebaseConfigured || loading || googleLoading}
-              className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl border border-[#174332] bg-white text-[#174332] font-bold text-sm hover:bg-[#F1E9DC] disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-md border border-[#1C1B18] bg-white text-[#1C1B18] font-medium text-sm hover:bg-[#FAF9F5] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 transition-all cursor-pointer"
             >
               {googleLoading ? (
-                <LoaderCircle className="h-4 w-4 animate-spin" />
+                <LoaderCircle className="h-4 w-4 animate-spin" strokeWidth={1.5} />
               ) : (
-                <span aria-hidden="true" className="font-bold text-base">G</span>
+                <span aria-hidden="true" className="font-semibold text-base">G</span>
               )}
               {googleLoading ? 'Connecting to Google…' : 'Continue with Google'}
             </button>
@@ -136,10 +136,10 @@ export default function LoginPage() {
                 VITE_FIREBASE_PROJECT_ID, and VITE_FIREBASE_APP_ID for this deployment.
               </p>
             )}
-            <div className="flex items-center gap-3 text-[11px] text-[#697168]">
-              <span className="h-px flex-1 bg-[#E7DEC9]" />
+            <div className="flex items-center gap-3 text-[11px] text-[#636159]">
+              <span className="h-px flex-1 bg-[#E4E4DE]" />
               <span>or sign in with email</span>
-              <span className="h-px flex-1 bg-[#E7DEC9]" />
+              <span className="h-px flex-1 bg-[#E4E4DE]" />
             </div>
           </div>
         )}
@@ -147,7 +147,7 @@ export default function LoginPage() {
         {mode === 'login' ? (
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+              <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                 Email Address
               </label>
               <div className="relative">
@@ -157,22 +157,22 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                 />
-                <Mail className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#636159] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-[#174332]">Password</label>
+                <label className="text-xs font-semibold text-[#1C1B18]">Password</label>
                 <button
                   type="button"
                   onClick={() => {
                     setMode('forgot');
                     setError('');
                   }}
-                  className="text-xs font-semibold text-[#A67C24] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[#174332] hover:underline cursor-pointer"
                 >
                   Forgot Password?
                 </button>
@@ -184,25 +184,25 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                 />
-                <Lock className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[#636159] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
               </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-[#174332] text-[#FAF6F0] font-bold text-sm hover:bg-[#285A3F] disabled:opacity-60 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-md bg-[#174332] text-[#FAF9F5] font-medium text-sm hover:bg-[#113326] active:scale-[0.98] disabled:opacity-60 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>{loading ? 'Signing In...' : 'Sign In'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </form>
         ) : (
           <form onSubmit={handleForgot} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+              <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                 Registered Email Address
               </label>
               <div className="relative">
@@ -212,16 +212,16 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                 />
-                <KeyRound className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-[#636159] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
               </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-[#174332] text-[#FAF6F0] font-bold text-sm hover:bg-[#285A3F] transition-colors cursor-pointer"
+              className="w-full py-3 rounded-md bg-[#174332] text-[#FAF9F5] font-medium text-sm hover:bg-[#113326] transition-colors cursor-pointer"
             >
               {loading ? 'Sending...' : 'Send Reset Link'}
             </button>
@@ -233,16 +233,16 @@ export default function LoginPage() {
                 setError('');
                 setMessage('');
               }}
-              className="w-full text-xs font-semibold text-[#174332] hover:underline cursor-pointer"
+              className="w-full text-xs font-medium text-[#174332] hover:underline cursor-pointer"
             >
               ← Back to Sign In
             </button>
           </form>
         )}
 
-        <div className="pt-4 border-t border-[#F1E9DC] text-center text-xs sm:text-sm text-[#46534A]">
+        <div className="pt-4 border-t border-[#E4E4DE] text-center text-xs sm:text-sm text-[#636159]">
           New to TALLOW?{' '}
-          <Link to="/register" className="font-bold text-[#174332] hover:text-[#A67C24]">
+          <Link to="/register" className="font-semibold text-[#174332] hover:underline">
             Create an Account
           </Link>
         </div>

@@ -80,18 +80,18 @@ export default function MyOrdersPage() {
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-        <p className="rounded-xl border border-[#E7DEC9] bg-[#FAF6F0] p-4 text-sm text-[#46534A]">
+        <p className="rounded-md border border-[#E4E4DE] bg-white p-4 text-sm text-[#636159]">
           New orders are submitted through WhatsApp and do not appear in this order history.
           TALLOW will share updates for those requests in WhatsApp.
         </p>
 
         {/* Order Lookup */}
-        <div className="bg-white rounded-2xl border border-[#E7DEC9] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-lg border border-[#E4E4DE] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-xl font-bold text-[#17251D]">
+            <h2 className="font-display text-xl font-semibold text-[#1C1B18]">
               Track by Order ID
             </h2>
-            <p className="text-xs text-[#46534A]">
+            <p className="text-xs text-[#636159]">
               Enter an order ID shared with you by TALLOW.
             </p>
           </div>
@@ -101,18 +101,18 @@ export default function MyOrdersPage() {
               value={lookupId}
               onChange={(e) => setLookupId(e.target.value)}
               placeholder="Search by order ID..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
             />
-            <Search className="w-4 h-4 text-[#285A3F]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#636159] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
           </div>
         </div>
 
         {authLoading ? (
           <div
             role="status"
-            className="flex items-center justify-center gap-2 rounded-2xl border border-[#E7DEC9] bg-white p-10 text-sm font-semibold text-[#174332]"
+            className="flex items-center justify-center gap-2 rounded-lg border border-[#E4E4DE] bg-white p-10 text-sm font-medium text-[#174332]"
           >
-            <LoaderCircle className="h-5 w-5 animate-spin" />
+            <LoaderCircle className="h-5 w-5 animate-spin" strokeWidth={1.5} />
             Restoring your sign-in…
           </div>
         ) : visibleOrders.length === 0 ? (
@@ -139,25 +139,25 @@ export default function MyOrdersPage() {
               return (
                 <div
                   key={order.id}
-                  className="bg-white rounded-2xl border border-[#E7DEC9] overflow-hidden shadow-sm"
+                  className="bg-white rounded-lg border border-[#E4E4DE] overflow-hidden"
                 >
                   {/* Order Header */}
-                  <div className="bg-[#FAF6F0] px-5 py-4 border-b border-[#E7DEC9] flex flex-wrap items-center justify-between gap-3">
+                  <div className="bg-[#FAF9F5] px-5 py-4 border-b border-[#E4E4DE] flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
                       <div>
-                        <span className="text-[#46534A]">Order ID: </span>
-                        <strong className="font-mono text-[#174332]">{order.id}</strong>
+                        <span className="text-[#636159]">Order ID: </span>
+                        <strong className="font-mono text-[#1C1B18]">{order.id}</strong>
                       </div>
-                      <div className="text-[#46534A] flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#C89B3C]" />
+                      <div className="text-[#636159] flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-[#174332]" strokeWidth={1.5} />
                         {formatDateTime(order.createdAt)}
                       </div>
-                      <div className="text-[#46534A]">
-                        Payment: <strong>{order.paymentMethod}</strong>
+                      <div className="text-[#636159]">
+                        Payment: <strong className="text-[#1C1B18]">{order.paymentMethod}</strong>
                       </div>
                     </div>
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold border ${badgeClass}`}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold border ${badgeClass}`}
                     >
                       {order.orderStatus}
                     </span>
@@ -166,8 +166,8 @@ export default function MyOrdersPage() {
                   {/* Tracking Stepper */}
                   <div className="p-5 sm:p-6 space-y-6">
                     {isCancelled ? (
-                      <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-center gap-3 text-xs sm:text-sm text-rose-800">
-                        <XCircle className="w-5 h-5 shrink-0" />
+                      <div className="p-4 rounded-md bg-rose-50 border border-rose-200 flex items-center gap-3 text-xs sm:text-sm text-rose-800">
+                        <XCircle className="w-5 h-5 shrink-0" strokeWidth={1.5} />
                         <span>
                           This order was cancelled. {order.courierNote || ''}
                         </span>
@@ -184,21 +184,21 @@ export default function MyOrdersPage() {
                                   className="flex-1 flex flex-col items-center relative z-10"
                                 >
                                   <div
-                                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${
+                                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold border transition-colors ${
                                       completed
-                                        ? 'bg-[#174332] border-[#174332] text-[#DFBA66]'
-                                        : 'bg-white border-[#E0D4BE] text-[#46534A]/50'
+                                        ? 'bg-[#174332] border-[#174332] text-[#FAF9F5]'
+                                        : 'bg-white border-[#E4E4DE] text-[#636159]'
                                     }`}
                                   >
                                     {completed ? (
-                                      <CheckCircle2 className="w-4 h-4" />
+                                      <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} />
                                     ) : (
                                       idx + 1
                                     )}
                                   </div>
                                   <span
-                                    className={`mt-2 text-[11px] font-semibold text-center ${
-                                      completed ? 'text-[#174332]' : 'text-[#46534A]/60'
+                                    className={`mt-2 text-[11px] font-medium text-center ${
+                                      completed ? 'text-[#1C1B18]' : 'text-[#636159]'
                                     }`}
                                   >
                                     {step}
@@ -206,44 +206,44 @@ export default function MyOrdersPage() {
                                 </div>
                               );
                             })}
-                            <div className="absolute top-4 left-8 right-8 h-0.5 bg-[#E7DEC9] -z-0" />
+                            <div className="absolute top-4 left-8 right-8 h-px bg-[#E4E4DE] -z-0" />
                           </div>
                         </div>
-                        <p className="text-[11px] text-[#46534A]">
+                        <p className="text-[11px] text-[#636159]">
                           Status updates are provided by TALLOW; live courier scans are not shown here.
                         </p>
                       </div>
                     )}
 
                     {order.courierCompany || order.trackingNumber || order.shipmentDate ? (
-                      <div className="flex items-center gap-2 text-xs text-[#46534A] bg-[#FAF6F0] px-4 py-2.5 rounded-xl border border-[#F1E9DC]">
-                        <Truck className="w-4 h-4 text-[#C89B3C] shrink-0" />
+                      <div className="flex items-center gap-2 text-xs text-[#636159] bg-[#FAF9F5] px-4 py-3 rounded-md border border-[#E4E4DE]">
+                        <Truck className="w-4 h-4 text-[#174332] shrink-0" strokeWidth={1.5} />
                         <div className="min-w-0 flex-1 space-y-3">
                           <div className="flex flex-wrap gap-x-4 gap-y-1">
                             {order.courierCompany && (
                               <span>
-                                <strong>Courier:</strong> {order.courierCompany}
+                                <strong className="text-[#1C1B18]">Courier:</strong> {order.courierCompany}
                               </span>
                             )}
                             {order.shipmentDate && (
                               <span>
-                                <strong>Shipped:</strong> {formatDate(order.shipmentDate)}
+                                <strong className="text-[#1C1B18]">Shipped:</strong> {formatDate(order.shipmentDate)}
                               </span>
                             )}
                           </div>
                           {order.trackingNumber ? (
                             <>
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-semibold text-[#174332]">AWB:</span>
-                                <code className="break-all font-mono text-sm text-[#17251D]">
+                                <span className="font-semibold text-[#1C1B18]">AWB:</span>
+                                <code className="break-all font-mono text-sm text-[#1C1B18]">
                                   {order.trackingNumber}
                                 </code>
                                 <button
                                   type="button"
                                   onClick={() => copyTrackingNumber(order)}
-                                  className="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-lg border border-[#E0D4BE] bg-white font-semibold text-[#174332] hover:bg-[#F3ECE1] cursor-pointer"
+                                  className="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-md border border-[#E4E4DE] bg-white font-medium text-[#1C1B18] hover:border-[#1C1B18] cursor-pointer"
                                 >
-                                  <Copy className="w-3.5 h-3.5" />
+                                  <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
                                   {copiedOrderId === order.id ? 'Copied' : 'Copy'}
                                 </button>
                               </div>
@@ -252,17 +252,17 @@ export default function MyOrdersPage() {
                                   href="https://www.dtdc.com/track-your-shipment/"
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3 rounded-lg bg-[#174332] text-[#FAF6F0] font-bold hover:bg-[#285A3F]"
+                                  className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 rounded-md bg-[#174332] text-[#FAF9F5] font-medium hover:bg-[#113326]"
                                 >
                                   Track Order
-                                  <ExternalLink className="w-3.5 h-3.5" />
+                                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                                 </a>
                               ) : (
                                 <button
                                   type="button"
                                   disabled
                                   title="An online tracking portal is not configured for this courier."
-                                  className="inline-flex items-center justify-center min-h-10 px-3 rounded-lg bg-stone-100 text-stone-500 font-bold cursor-not-allowed"
+                                  className="inline-flex items-center justify-center min-h-10 px-3.5 rounded-md bg-[#EFECE6] text-[#636159] font-medium cursor-not-allowed"
                                 >
                                   Track Order
                                 </button>
@@ -275,13 +275,13 @@ export default function MyOrdersPage() {
                       </div>
                     ) : null}
                     {order.courierNote && (
-                      <p className="text-xs text-[#46534A]">
+                      <p className="text-xs text-[#636159]">
                         Dispatch note: {order.courierNote}
                       </p>
                     )}
 
                     {/* Items & Total */}
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-5 pt-2 border-t border-[#F1E9DC]">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-5 pt-3 border-t border-[#E4E4DE]">
                       <div className="md:col-span-8 space-y-3">
                         {order.items?.map((item, idx) => (
                           <div key={idx} className="flex items-center gap-3">
@@ -289,41 +289,41 @@ export default function MyOrdersPage() {
                               src={item.image}
                               alt={item.name}
                               fit="contain"
-                              containerClassName="w-12 h-12 rounded-lg border border-[#E7DEC9] shrink-0"
+                              containerClassName="w-12 h-12 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] shrink-0"
                             />
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-bold text-[#17251D] truncate">
+                              <p className="text-sm font-semibold text-[#1C1B18] truncate">
                                 {item.name}
                               </p>
-                              <p className="text-xs text-[#46534A]">
+                              <p className="text-xs text-[#636159]">
                                 {item.weight} × {item.quantity} · {formatCurrency(item.price)} each
                               </p>
                             </div>
-                            <span className="text-sm font-bold text-[#174332]">
+                            <span className="text-sm font-semibold tabular-nums text-[#1C1B18]">
                               {formatCurrency(item.price * item.quantity)}
                             </span>
                           </div>
                         ))}
                       </div>
 
-                      <div className="md:col-span-4 bg-[#FAF6F0] rounded-xl p-4 text-xs space-y-1.5 h-fit">
-                        <p className="font-bold text-[#174332] uppercase tracking-wider">
+                      <div className="md:col-span-4 bg-[#FAF9F5] rounded-md border border-[#E4E4DE] p-4 text-xs space-y-1.5 h-fit">
+                        <p className="font-semibold text-[#1C1B18] uppercase tracking-wider">
                           Delivery Details
                         </p>
-                        <p className="font-semibold text-[#17251D]">
+                        <p className="font-semibold text-[#1C1B18]">
                           {order.shippingAddress?.fullName}
                         </p>
                         {formatDeliveryAddressLines(order.shippingAddress).map((line, index) => (
-                          <p key={`my-order-address-${index}`} className="text-[#46534A]">
+                          <p key={`my-order-address-${index}`} className="text-[#636159]">
                             {line}
                           </p>
                         ))}
-                        <p className="text-[#174332]">
+                        <p className="text-[#1C1B18]">
                           Phone: {order.shippingAddress?.phone || order.customerPhone}
                         </p>
-                        <div className="pt-2 mt-2 border-t border-[#E0D4BE] flex justify-between text-sm font-bold text-[#174332]">
+                        <div className="pt-2 mt-2 border-t border-[#E4E4DE] flex justify-between text-sm font-semibold text-[#1C1B18]">
                           <span>Order Total</span>
-                          <span>{formatCurrency(order.totalAmount)}</span>
+                          <span className="tabular-nums">{formatCurrency(order.totalAmount)}</span>
                         </div>
                       </div>
                     </div>

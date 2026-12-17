@@ -89,27 +89,27 @@ export default function PolicyPage({ type = 'privacy' }) {
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded-3xl border border-[#E7DEC9] p-6 sm:p-10 space-y-8 shadow-sm">
+        <div className="bg-white rounded-lg border border-[#E4E4DE] p-6 sm:p-10 space-y-8">
           {content.sections.map((sec) => (
-            <section key={sec.heading} className="space-y-2">
-              <h2 className="font-display text-2xl font-bold text-[#174332]">
+            <section key={sec.heading} className="space-y-2 pb-6 border-b border-[#E4E4DE] last:border-b-0 last:pb-0">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1C1B18]">
                 {sec.heading}
               </h2>
-              <p className="text-sm sm:text-base text-[#46534A] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#636159] leading-[1.65]">
                 {sec.body}
               </p>
             </section>
           ))}
 
-          <div className="pt-6 border-t border-[#F1E9DC] text-xs sm:text-sm text-[#46534A]">
+          <div className="pt-6 border-t border-[#E4E4DE] text-xs sm:text-sm text-[#636159]">
             Questions? Contact <strong>{settings.storeName}</strong> Support at{' '}
-            <a href={`mailto:${settings.supportEmail}`} className="text-[#174332] font-bold underline">
+            <a href={`mailto:${settings.supportEmail}`} className="text-[#174332] font-semibold underline">
               {settings.supportEmail}
             </a>{' '}
             or call{' '}
             <a
               href={`tel:${(settings.supportPhone || '').replace(/[^\d+]/g, '')}`}
-              className="text-[#174332] font-bold underline"
+              className="text-[#174332] font-semibold underline"
             >
               {settings.supportPhone}
             </a>.

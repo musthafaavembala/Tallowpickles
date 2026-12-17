@@ -15,9 +15,9 @@ export default function OptimizedImage({
   if (!src || error) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#F1E9DC] text-[#285A3F]/50 ${containerClassName} ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#EFECE6] text-[#636159] ${containerClassName} ${className}`}
       >
-        <ImageOff className="w-7 h-7 mb-1.5 opacity-60" />
+        <ImageOff className="w-6 h-6 mb-1.5 opacity-60" strokeWidth={1.5} />
         <span className="text-[11px] font-medium tracking-wide uppercase">
           TALLOW Jar
         </span>
@@ -26,7 +26,7 @@ export default function OptimizedImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#F1E9DC] ${containerClassName}`}>
+    <div className={`relative overflow-hidden bg-[#EFECE6] ${containerClassName}`}>
       {!loaded && (
         <div
           className="absolute inset-0 skeleton-shimmer"
@@ -41,8 +41,8 @@ export default function OptimizedImage({
         onError={() => setError(true)}
         className={`w-full h-full ${
           fit === 'contain' ? 'object-contain' : 'object-cover'
-        } transition-all duration-500 ${
-          loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'
+        } transition-opacity duration-300 ${
+          loaded ? 'opacity-100' : 'opacity-0'
         } ${className}`}
       />
     </div>

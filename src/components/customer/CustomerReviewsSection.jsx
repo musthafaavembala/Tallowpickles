@@ -144,54 +144,71 @@ export default function CustomerReviewsSection() {
   return (
     <section
       id="customer-reviews"
-      className="scroll-mt-24 py-14 sm:py-20 bg-white border-y border-[#E7DEC9]"
+      className="scroll-mt-24 py-[52px] md:py-[96px] bg-white border-y border-[#E4E4DE]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-10">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#A67C24]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#174332]">
               TALLOW Community
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#174332] mt-1">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#1C1B18] mt-1.5">
               Share Your Feedback
             </h2>
-            <p className="text-sm text-[#46534A] mt-2">
+            <p className="text-sm text-[#636159] mt-2">
               Share your own experience and explore feedback from TALLOW customers.
             </p>
           </div>
           {summary.count > 0 && (
             <div
               aria-label={`Average rating ${summary.average.toFixed(1)} out of 5 from ${summary.count} approved reviews`}
-              className="rounded-2xl border border-[#E7DEC9] bg-[#FAF6F0] px-5 py-3"
+              className="rounded-lg border border-[#E4E4DE] bg-[#FAF9F5] px-5 py-3 w-fit"
             >
-              <p className="text-xl font-bold text-[#174332]">
+              <p className="text-xl font-semibold text-[#1C1B18] tabular-nums">
                 {summary.average.toFixed(1)} / 5
               </p>
-              <p className="text-xs text-[#46534A]">
+              <p className="text-xs text-[#636159]">
                 From {summary.count} approved {summary.count === 1 ? 'review' : 'reviews'}
               </p>
             </div>
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7">
-            <h3 className="mb-4 font-display text-xl font-bold text-[#174332]">
+            <h3 className="mb-4 font-display text-lg font-semibold text-[#1C1B18]">
               Customer Reviews
             </h3>
             {loadingReviews ? (
-              <div className="flex items-center gap-2 py-8 text-sm text-[#46534A]">
-                <LoaderCircle className="h-4 w-4 animate-spin" />
-                Loading approved reviews…
+              <div className="space-y-4">
+                {[1, 2].map((idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-lg border border-[#E4E4DE] bg-[#FAF9F5] p-6 space-y-3"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full bg-[#EFECE6] skeleton-shimmer" />
+                      <div className="space-y-2 flex-1">
+                        <div className="h-3.5 w-32 rounded bg-[#EFECE6] skeleton-shimmer" />
+                        <div className="h-3 w-48 rounded bg-[#EFECE6] skeleton-shimmer" />
+                      </div>
+                    </div>
+                    <div className="h-3.5 w-full rounded bg-[#EFECE6] skeleton-shimmer" />
+                    <div className="h-3.5 w-4/5 rounded bg-[#EFECE6] skeleton-shimmer" />
+                  </div>
+                ))}
               </div>
             ) : reviewsError ? (
-              <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <p
+                role="status"
+                className="rounded-lg border border-[#E4E4DE] bg-[#FAF9F5] p-5 text-sm text-[#636159]"
+              >
                 {reviewsError}
               </p>
             ) : reviews.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#CFC5B5] bg-[#FAF6F0] p-8 text-center">
-                <MessageSquareText className="mx-auto h-7 w-7 text-[#A67C24]" />
-                <p className="mt-3 font-semibold text-[#174332]">
+              <div className="rounded-lg border border-dashed border-[#E4E4DE] bg-[#FAF9F5] p-8 text-center">
+                <MessageSquareText className="mx-auto h-6 w-6 text-[#174332]" strokeWidth={1.5} />
+                <p className="mt-3 text-sm font-medium text-[#1C1B18]">
                   Be the first to review TALLOW!
                 </p>
               </div>
@@ -200,7 +217,7 @@ export default function CustomerReviewsSection() {
                 {reviews.map((review) => (
                   <article
                     key={review.id}
-                    className="rounded-2xl border border-[#E7DEC9] bg-[#FAF6F0] p-5 sm:p-6"
+                    className="rounded-lg border border-[#E4E4DE] bg-[#FAF9F5] p-5 sm:p-6"
                   >
                     <div className="flex items-start gap-3">
                       {review.customerPhotoUrl ? (
@@ -208,39 +225,39 @@ export default function CustomerReviewsSection() {
                           src={review.customerPhotoUrl}
                           alt=""
                           referrerPolicy="no-referrer"
-                          className="h-11 w-11 rounded-full object-cover border border-[#E0D4BE]"
+                          className="h-10 w-10 rounded-full object-cover border border-[#E4E4DE]"
                         />
                       ) : (
-                        <span className="h-11 w-11 rounded-full bg-[#E8DECE] text-[#174332] flex items-center justify-center">
-                          <UserRound className="h-5 w-5" />
+                        <span className="h-10 w-10 rounded-full bg-[#EFECE6] border border-[#E4E4DE] text-[#1C1B18] flex items-center justify-center">
+                          <UserRound className="h-4 w-4" strokeWidth={1.5} />
                         </span>
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <h3 className="font-semibold text-[#17251D]">
+                          <h3 className="text-sm font-semibold text-[#1C1B18]">
                             {review.customerName}
                           </h3>
                           {review.verifiedPurchase === true && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                              <BadgeCheck className="h-3.5 w-3.5" />
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#E4E4DE] bg-white px-2.5 py-0.5 text-[10px] font-medium text-[#174332]">
+                              <BadgeCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
                               Verified Purchase
                             </span>
                           )}
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                           <RatingStars value={review.rating} />
-                          <span className="text-xs font-semibold text-[#174332]">
+                          <span className="text-xs font-medium text-[#174332]">
                             {review.productName}
                           </span>
                           {formatReviewDate(review.createdAt) && (
-                            <time className="text-xs text-[#697168]">
+                            <time className="text-xs text-[#636159]">
                               {formatReviewDate(review.createdAt)}
                             </time>
                           )}
                         </div>
                       </div>
                     </div>
-                    <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[#46534A]">
+                    <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[#1C1B18]/85">
                       {review.feedback}
                     </p>
                   </article>
@@ -250,41 +267,35 @@ export default function CustomerReviewsSection() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-[#C89B3C]/40 bg-[#174332] p-6 text-[#FAF6F0] shadow-sm sm:p-7">
-              <div
-                aria-hidden="true"
-                className="absolute -right-10 -top-12 h-36 w-36 rounded-full border border-[#DFBA66]/20"
-              />
-              <div className="relative">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#C89B3C]/20 text-[#DFBA66]">
-                  <MessageSquareText className="h-5 w-5" />
-                </span>
-                <p className="mt-4 text-sm leading-relaxed text-[#FAF6F0]/80">
-                  Your honest feedback helps other customers discover the TALLOW pickle they will love.
-                  Reviews are shared publicly after admin approval.
+            <div className="rounded-lg border border-[#E4E4DE] bg-[#FAF9F5] p-6 sm:p-7">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E4E4DE] bg-white text-[#174332]">
+                <MessageSquareText className="h-5 w-5" strokeWidth={1.5} />
+              </span>
+              <p className="mt-4 text-sm leading-relaxed text-[#636159]">
+                Your honest feedback helps other customers discover the TALLOW pickle they will love.
+                Reviews are shared publicly after admin approval.
+              </p>
+              <button
+                type="button"
+                onClick={handleOpenReview}
+                disabled={authLoading || signingIn}
+                className="mt-5 inline-flex w-full items-center justify-center rounded-md bg-[#174332] px-5 py-3 text-sm font-medium text-[#FAF9F5] transition-all hover:bg-[#113326] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+              >
+                {signingIn ? 'Opening Google Sign-In…' : 'Your Review'}
+              </button>
+              {user && !isGoogleUser && !authLoading && (
+                <p className="mt-3 text-xs text-[#636159]">
+                  Reviews require a Google sign-in, even if you use another sign-in method.
                 </p>
-                <button
-                  type="button"
-                  onClick={handleOpenReview}
-                  disabled={authLoading || signingIn}
-                  className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-[#C89B3C] px-5 py-3 text-sm font-bold text-[#17251D] shadow-sm transition-all hover:bg-[#DFBA66] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+              )}
+              {formError && !reviewFormOpen && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"
                 >
-                  {signingIn ? 'Opening Google Sign-In…' : 'Your Review'}
-                </button>
-                {user && !isGoogleUser && !authLoading && (
-                  <p className="mt-3 text-xs text-[#FAF6F0]/75">
-                    Reviews require a Google sign-in, even if you use another sign-in method.
-                  </p>
-                )}
-                {formError && !reviewFormOpen && (
-                  <p
-                    role="alert"
-                    className="mt-3 rounded-xl border border-rose-200/30 bg-rose-950/30 p-3 text-xs text-rose-100"
-                  >
-                    {formError}
-                  </p>
-                )}
-              </div>
+                  {formError}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -292,7 +303,7 @@ export default function CustomerReviewsSection() {
 
       {reviewFormOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17251D]/70 p-3 backdrop-blur-sm sm:p-5"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1C1B18]/55 p-3 sm:p-5"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setReviewFormOpen(false);
           }}
@@ -301,16 +312,16 @@ export default function CustomerReviewsSection() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="review-form-title"
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E7DEC9] bg-[#FAF6F0] p-5 shadow-2xl sm:p-7"
+            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-lg border border-[#E4E4DE] bg-[#FAF9F5] p-5 sm:p-7 animate-fade-up"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#A67C24]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#174332]">
                   TALLOW Community
                 </p>
                 <h3
                   id="review-form-title"
-                  className="mt-1 font-display text-2xl font-bold text-[#174332]"
+                  className="mt-1 font-display text-2xl font-semibold text-[#1C1B18]"
                 >
                   Share Your Feedback
                 </h3>
@@ -319,35 +330,35 @@ export default function CustomerReviewsSection() {
                 type="button"
                 aria-label="Close review form"
                 onClick={() => setReviewFormOpen(false)}
-                className="rounded-full p-2 text-[#46534A] transition-colors hover:bg-[#EDE4D6] hover:text-[#174332] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C]"
+                className="rounded-full border border-[#E4E4DE] bg-white p-2 text-[#1C1B18] transition-colors hover:bg-[#EFECE6]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
 
             {authLoading || !user || !isGoogleUser ? (
-              <div role="status" className="mt-6 flex items-center gap-2 text-sm text-[#46534A]">
-                <LoaderCircle className="h-4 w-4 animate-spin" />
+              <div role="status" className="mt-6 flex items-center gap-2 text-sm text-[#636159]">
+                <LoaderCircle className="h-4 w-4 animate-spin" strokeWidth={1.5} />
                 {waitingForGoogleAuth
                   ? 'Finishing Google sign-in…'
                   : 'Restoring your Google sign-in…'}
               </div>
             ) : (
               <>
-                <div className="mt-5 flex items-center gap-3 rounded-xl border border-[#E7DEC9] bg-white p-3">
+                <div className="mt-5 flex items-center gap-3 rounded-md border border-[#E4E4DE] bg-white p-3">
                   {user.photoURL ? (
                     <img
                       src={user.photoURL}
                       alt=""
                       referrerPolicy="no-referrer"
-                      className="h-10 w-10 rounded-full object-cover"
+                      className="h-9 w-9 rounded-full object-cover border border-[#E4E4DE]"
                     />
                   ) : (
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8DECE] text-[#174332]">
-                      <UserRound className="h-5 w-5" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EFECE6] text-[#1C1B18]">
+                      <UserRound className="h-4 w-4" strokeWidth={1.5} />
                     </span>
                   )}
-                  <span className="text-sm font-semibold text-[#17251D]">
+                  <span className="text-sm font-medium text-[#1C1B18]">
                     {user.displayName || 'Google account'}
                   </span>
                 </div>
@@ -356,7 +367,7 @@ export default function CustomerReviewsSection() {
                   <div>
                     <label
                       htmlFor="review-product"
-                      className="mb-1.5 block text-xs font-semibold text-[#174332]"
+                      className="mb-1.5 block text-xs font-semibold text-[#1C1B18]"
                     >
                       Product *
                     </label>
@@ -365,7 +376,7 @@ export default function CustomerReviewsSection() {
                       required
                       value={productName}
                       onChange={(event) => setProductName(event.target.value)}
-                      className="w-full rounded-xl border border-[#E0D4BE] bg-white px-3.5 py-2.5 text-sm focus:border-[#C89B3C] focus:outline-none"
+                      className="w-full rounded-md border border-[#E4E4DE] bg-white px-3.5 py-2.5 text-sm focus:border-[#174332] focus:outline-none"
                     >
                       <option value="">Select a product</option>
                       {REVIEW_PRODUCTS.map((product) => (
@@ -377,7 +388,7 @@ export default function CustomerReviewsSection() {
                   </div>
 
                   <fieldset>
-                    <legend className="mb-1.5 text-xs font-semibold text-[#174332]">
+                    <legend className="mb-1.5 text-xs font-semibold text-[#1C1B18]">
                       Your rating *
                     </legend>
                     <RatingStars value={rating} interactive onChange={setRating} />
@@ -386,7 +397,7 @@ export default function CustomerReviewsSection() {
                   <div>
                     <label
                       htmlFor="review-feedback"
-                      className="mb-1.5 block text-xs font-semibold text-[#174332]"
+                      className="mb-1.5 block text-xs font-semibold text-[#1C1B18]"
                     >
                       Your feedback *
                     </label>
@@ -398,9 +409,9 @@ export default function CustomerReviewsSection() {
                       value={feedback}
                       onChange={(event) => setFeedback(event.target.value)}
                       placeholder="Share your own experience with this product."
-                      className="w-full resize-y rounded-xl border border-[#E0D4BE] bg-white px-3.5 py-2.5 text-sm focus:border-[#C89B3C] focus:outline-none"
+                      className="w-full resize-y rounded-md border border-[#E4E4DE] bg-white px-3.5 py-2.5 text-sm focus:border-[#174332] focus:outline-none"
                     />
-                    <p className="mt-1 text-right text-[11px] text-[#697168]">
+                    <p className="mt-1 text-right text-[11px] text-[#636159]">
                       {feedback.length}/1500
                     </p>
                   </div>
@@ -408,7 +419,7 @@ export default function CustomerReviewsSection() {
                   <button
                     type="submit"
                     disabled={submitting || !productName || rating < 1 || !feedback.trim()}
-                    className="w-full rounded-xl bg-[#174332] px-5 py-3 text-sm font-bold text-[#FAF6F0] transition-colors hover:bg-[#285A3F] disabled:cursor-not-allowed disabled:bg-[#B8B8AD]"
+                    className="w-full rounded-md bg-[#174332] px-5 py-3 text-sm font-medium text-[#FAF9F5] transition-all hover:bg-[#113326] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#E4E4DE] disabled:text-[#636159] cursor-pointer"
                   >
                     {submitting ? 'Submitting…' : 'Submit Review'}
                   </button>
@@ -417,7 +428,7 @@ export default function CustomerReviewsSection() {
                 {(formError || submissionMessage) && (
                   <p
                     role={formError ? 'alert' : 'status'}
-                    className={`mt-4 rounded-xl p-3 text-xs ${
+                    className={`mt-4 rounded-md p-3 text-xs ${
                       formError
                         ? 'border border-rose-200 bg-rose-50 text-rose-800'
                         : 'border border-emerald-200 bg-emerald-50 text-emerald-900'

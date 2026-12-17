@@ -16,7 +16,7 @@ import { useStore } from '../../context/StoreContext';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import OptimizedImage from '../../components/common/OptimizedImage';
-import ProductCard from '../../components/common/ProductCard';
+import ProductShelf from '../../components/common/ProductShelf';
 import EmptyState from '../../components/common/EmptyState';
 import { formatCurrency } from '../../utils/formatters';
 import { getPrimaryProductImage } from '../../utils/productImages';
@@ -97,25 +97,25 @@ export default function ProductDetailsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#46534A] mb-6 flex-wrap">
-        <Link to="/" className="hover:text-[#174332]">Home</Link>
-        <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-        <Link to="/shop" className="hover:text-[#174332]">Shop</Link>
-        <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-        <span className="text-[#174332] font-semibold">{product.name}</span>
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#636159] mb-8 flex-wrap">
+        <Link to="/" className="hover:text-[#1C1B18]">Home</Link>
+        <ChevronRight className="w-3.5 h-3.5 opacity-60" strokeWidth={1.5} />
+        <Link to="/shop" className="hover:text-[#1C1B18]">Shop</Link>
+        <ChevronRight className="w-3.5 h-3.5 opacity-60" strokeWidth={1.5} />
+        <span className="text-[#1C1B18] font-medium">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         {/* Left: Product Image */}
-        <div className="lg:col-span-6 space-y-4">
-          <div className="aspect-square rounded-3xl overflow-hidden bg-white border border-[#E7DEC9] shadow-sm">
+        <div className="lg:col-span-6">
+          <div className="aspect-square rounded-lg overflow-hidden bg-white border border-[#E4E4DE]">
             <OptimizedImage
               src={productImage}
               alt={product.name}
               loading="eager"
               fit="contain"
-              containerClassName="w-full h-full"
-              className="p-4 sm:p-6"
+              containerClassName="w-full h-full bg-white"
+              className="p-6 sm:p-8"
             />
           </div>
         </div>
@@ -123,38 +123,38 @@ export default function ProductDetailsPage() {
         {/* Right: Product Info & Purchase */}
         <div className="lg:col-span-6 space-y-6">
           <div>
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#A67C24]">
-                {product.category}
-              </span>
-            </div>
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#174332]">
+              {product.category}
+            </span>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[#17251D] mt-2">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#1C1B18] mt-2">
               {product.name}
             </h1>
 
-            <p className="mt-3 text-base text-[#46534A] leading-relaxed">
-              {product.shortDescription}
-            </p>
+            {product.shortDescription && (
+              <p className="mt-3 text-base text-[#636159] leading-[1.65]">
+                {product.shortDescription}
+              </p>
+            )}
           </div>
 
           {/* Price Block */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E7DEC9] space-y-4">
+          <div className="p-5 sm:p-6 rounded-lg bg-white border border-[#E4E4DE] space-y-4">
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-bold text-[#174332]">
+              <span className="text-3xl font-semibold tabular-nums text-[#1C1B18]">
                 {hasConfiguredVariant ? formatCurrency(currentWeight.price) : 'Select a weight'}
               </span>
             </div>
 
             {/* Weight Selector */}
             <div
-              className={`rounded-xl border p-4 ${
+              className={`rounded-md border p-4 transition-colors ${
                 selectionError
-                  ? 'border-rose-400 bg-rose-50 ring-2 ring-rose-200'
-                  : 'border-transparent'
+                  ? 'border-rose-400 bg-rose-50/70'
+                  : 'border-[#E4E4DE] bg-[#FAF9F5]'
               }`}
             >
-              <p className="text-xs font-bold uppercase tracking-wider text-[#46534A] mb-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#636159] mb-2.5">
                 Select Your Weight *
               </p>
               {hasConfiguredWeights ? (
@@ -173,25 +173,25 @@ export default function ProductDetailsPage() {
                           setQuantity(1);
                           setSelectionError(false);
                         }}
-                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        className={`p-3 rounded-md border text-left transition-all active:scale-[0.98] cursor-pointer ${
                           active
-                            ? 'bg-[#174332] text-[#FAF6F0] border-[#174332] shadow-sm'
-                            : 'bg-[#FAF6F0] text-[#17251D] border-[#E0D4BE] hover:border-[#C89B3C]'
+                            ? 'bg-[#174332] text-[#FAF9F5] border-[#174332]'
+                            : 'bg-white text-[#1C1B18] border-[#E4E4DE] hover:border-[#1C1B18]'
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-sm">{w.weight}</span>
-                          {active && <Check className="w-3.5 h-3.5 text-[#DFBA66]" />}
+                          <span className="font-semibold text-sm">{w.weight}</span>
+                          {active && <Check className="w-3.5 h-3.5" strokeWidth={1.5} />}
                         </div>
                         <p
-                          className={`text-xs mt-0.5 ${
-                            active ? 'text-[#DFBA66]' : 'text-[#46534A]'
+                          className={`text-xs mt-0.5 tabular-nums ${
+                            active ? 'text-[#FAF9F5]/85' : 'text-[#636159]'
                           }`}
                         >
                           {formatCurrency(w.price)}
                         </p>
                         {out && (
-                          <p className="text-[10px] text-rose-400 font-semibold mt-0.5">
+                          <p className="text-[10px] text-rose-500 font-medium mt-0.5">
                             Out of Stock
                           </p>
                         )}
@@ -200,28 +200,28 @@ export default function ProductDetailsPage() {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-[#46534A]">Product options not configured.</p>
+                <p className="text-sm text-[#636159]">Product options not configured.</p>
               )}
               {selectionError && (
-                <p role="alert" className="mt-2 text-sm font-semibold text-rose-800">
+                <p role="alert" className="mt-2 text-xs font-medium text-rose-800">
                   Please select your preferred weight to continue.
                 </p>
               )}
             </div>
 
             {/* Quantity & Add to Cart */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <div className="inline-flex items-center justify-between border border-[#E0D4BE] rounded-xl bg-[#FAF6F0] px-2 h-12 sm:w-36">
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <div className="inline-flex items-center justify-between border border-[#E4E4DE] rounded-md bg-[#FAF9F5] px-2 h-12 sm:w-36">
                 <button
                   type="button"
                   disabled={!canPurchase}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="p-2 text-[#174332] hover:bg-white rounded-lg cursor-pointer"
+                  className="p-2 text-[#1C1B18] hover:bg-white rounded cursor-pointer disabled:opacity-40"
                 >
-                  <Minus className="w-4 h-4" />
+                  <Minus className="w-4 h-4" strokeWidth={1.5} />
                 </button>
-                <span className="font-bold text-sm text-[#17251D]">{quantity}</span>
+                <span className="font-semibold text-sm tabular-nums text-[#1C1B18]">{quantity}</span>
                 <button
                   type="button"
                   disabled={!canPurchase}
@@ -233,9 +233,9 @@ export default function ProductDetailsPage() {
                     )
                   }
                   aria-label="Increase quantity"
-                  className="p-2 text-[#174332] hover:bg-white rounded-lg cursor-pointer"
+                  className="p-2 text-[#1C1B18] hover:bg-white rounded cursor-pointer disabled:opacity-40"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </div>
 
@@ -243,9 +243,9 @@ export default function ProductDetailsPage() {
                 type="button"
                 disabled={isUnavailable || isSoldOut}
                 onClick={handleAddToCart}
-                className="flex-1 h-12 rounded-xl bg-[#174332] text-[#FAF6F0] font-bold text-sm hover:bg-[#285A3F] disabled:bg-[#D6CCC0] disabled:text-[#6B6259] disabled:cursor-not-allowed transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 h-12 rounded-md bg-[#174332] text-[#FAF9F5] font-medium text-sm hover:bg-[#113326] active:scale-[0.98] disabled:bg-[#E4E4DE] disabled:text-[#636159] disabled:cursor-not-allowed transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="w-4 h-4" strokeWidth={1.5} />
                 <span>
                   {!hasConfiguredWeights
                     ? 'Product options not configured'
@@ -261,25 +261,25 @@ export default function ProductDetailsPage() {
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
                 aria-label="Toggle Wishlist"
-                className={`h-12 px-4 rounded-xl border transition-colors inline-flex items-center justify-center cursor-pointer ${
+                className={`h-12 px-4 rounded-md border transition-colors inline-flex items-center justify-center cursor-pointer ${
                   isWishlisted
-                    ? 'bg-[#174332] text-[#DFBA66] border-[#174332]'
-                    : 'bg-white text-[#174332] border-[#E0D4BE] hover:border-[#C89B3C]'
+                    ? 'bg-[#174332] text-[#FAF9F5] border-[#174332]'
+                    : 'bg-white text-[#1C1B18] border-[#E4E4DE] hover:border-[#1C1B18]'
                 }`}
               >
-                <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-current' : ''}`} />
+                <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-current' : ''}`} strokeWidth={1.5} />
               </button>
             </div>
 
-            <p className="text-xs text-[#46534A]">
+            <p className="text-xs text-[#636159]">
               {!hasConfiguredWeights ? (
                 <span>Product details are not configured for purchase yet.</span>
               ) : isUnavailable ? (
-                <span className="text-rose-700 font-semibold">
+                <span className="text-rose-700 font-medium">
                   This product is currently unavailable.
                 </span>
               ) : isSoldOut ? (
-                <span className="text-rose-700 font-semibold">
+                <span className="text-rose-700 font-medium">
                   Currently sold out in {currentWeight.weight}. Select another weight or check back soon.
                 </span>
               ) : !hasConfiguredVariant ? (
@@ -289,7 +289,7 @@ export default function ProductDetailsPage() {
               ) : (
                 <span>
                   Stock status:{' '}
-                  <strong className="text-emerald-700">
+                  <strong className="text-[#174332]">
                     {currentWeight.stock} jars available
                   </strong>
                 </span>
@@ -299,25 +299,25 @@ export default function ProductDetailsPage() {
 
           {/* Product Meta Pills */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-xl bg-white border border-[#E7DEC9] flex items-center gap-2.5">
-              <Flame className="w-4 h-4 text-[#C89B3C] shrink-0" />
+            <div className="p-3.5 rounded-md bg-white border border-[#E4E4DE] flex items-center gap-2.5">
+              <Flame className="w-4 h-4 text-[#174332] shrink-0" strokeWidth={1.5} />
               <div>
-                <p className="text-[11px] text-[#46534A]">Spice Level</p>
-                <p className="text-xs font-bold text-[#17251D]">{product.spiceLevel || 'Not specified'}</p>
+                <p className="text-[11px] text-[#636159]">Spice Level</p>
+                <p className="text-xs font-semibold text-[#1C1B18]">{product.spiceLevel || 'Not specified'}</p>
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-white border border-[#E7DEC9] flex items-center gap-2.5">
-              <Clock className="w-4 h-4 text-[#C89B3C] shrink-0" />
+            <div className="p-3.5 rounded-md bg-white border border-[#E4E4DE] flex items-center gap-2.5">
+              <Clock className="w-4 h-4 text-[#174332] shrink-0" strokeWidth={1.5} />
               <div>
-                <p className="text-[11px] text-[#46534A]">Shelf Life</p>
-                <p className="text-xs font-bold text-[#17251D]">{product.shelfLife || 'Not specified'}</p>
+                <p className="text-[11px] text-[#636159]">Shelf Life</p>
+                <p className="text-xs font-semibold text-[#1C1B18]">{product.shelfLife || 'Not specified'}</p>
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-white border border-[#E7DEC9] flex items-center gap-2.5 col-span-2 sm:col-span-1">
-              <Truck className="w-4 h-4 text-[#C89B3C] shrink-0" />
+            <div className="p-3.5 rounded-md bg-white border border-[#E4E4DE] flex items-center gap-2.5 col-span-2 sm:col-span-1">
+              <Truck className="w-4 h-4 text-[#174332] shrink-0" strokeWidth={1.5} />
               <div>
-                <p className="text-[11px] text-[#46534A]">Free Shipping</p>
-                <p className="text-xs font-bold text-[#17251D]">
+                <p className="text-[11px] text-[#636159]">Free Shipping</p>
+                <p className="text-xs font-semibold text-[#1C1B18]">
                   Above {formatCurrency(settings.freeShippingThreshold)}
                 </p>
               </div>
@@ -325,13 +325,13 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Full Description & Ingredients */}
-          <div className="space-y-5 pt-2">
+          <div className="space-y-5 pt-2 border-t border-[#E4E4DE]">
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#174332]">
+              <h2 className="font-display text-xl font-semibold text-[#1C1B18]">
                 Craft &amp; Tasting Notes
               </h2>
               {product.description && (
-                <p className="mt-2 text-sm text-[#46534A] leading-relaxed">
+                <p className="mt-2 text-sm text-[#636159] leading-[1.65]">
                   {product.description}
                 </p>
               )}
@@ -339,14 +339,14 @@ export default function ProductDetailsPage() {
 
             {ingredientsList.length > 0 && (
               <div>
-                <h3 className="font-display text-xl font-bold text-[#174332] mb-2.5">
+                <h3 className="font-display text-lg font-semibold text-[#1C1B18] mb-2.5">
                   Pure Ingredients
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {ingredientsList.map((ing) => (
                     <span
                       key={ing}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-[#E7DEC9] text-xs font-medium text-[#174332]"
+                      className="px-3 py-1.5 rounded-full bg-white border border-[#E4E4DE] text-xs font-medium text-[#1C1B18]"
                     >
                       {ing}
                     </span>
@@ -355,10 +355,10 @@ export default function ProductDetailsPage() {
               </div>
             )}
 
-            <div className="p-4 rounded-xl bg-[#F1E9DC] border border-[#E0D4BE] flex items-start gap-3">
-              <ShieldCheck className="w-5 h-5 text-[#174332] shrink-0 mt-0.5" />
-              <p className="text-xs text-[#46534A] leading-relaxed">
-                <strong className="text-[#174332]">Storage Tip:</strong> Always use a clean,
+            <div className="p-4 rounded-md bg-white border border-[#E4E4DE] flex items-start gap-3">
+              <ShieldCheck className="w-5 h-5 text-[#174332] shrink-0 mt-0.5" strokeWidth={1.5} />
+              <p className="text-xs text-[#636159] leading-relaxed">
+                <strong className="text-[#1C1B18]">Storage Tip:</strong> Always use a clean,
                 dry spoon. Keep the oil layer covering the meat/fish pieces for lasting
                 freshness. Refrigeration recommended after opening in humid climates.
               </p>
@@ -369,15 +369,11 @@ export default function ProductDetailsPage() {
 
       {/* Related Products */}
       {related.length > 0 && (
-        <section className="mt-16 pt-12 border-t border-[#E7DEC9]">
-          <h2 className="font-display text-3xl font-bold text-[#17251D] mb-6">
+        <section className="mt-16 pt-12 border-t border-[#E4E4DE]">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#1C1B18] mb-6">
             More From {product.category}
           </h2>
-          <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))}
-          </div>
+          <ProductShelf products={related} />
         </section>
       )}
     </div>

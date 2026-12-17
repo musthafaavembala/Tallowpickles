@@ -105,7 +105,7 @@ export default function CheckoutPage() {
 
   if (loadingProducts) {
     return (
-      <div className="min-h-[50vh] flex items-center justify-center text-sm font-semibold text-[#174332]">
+      <div className="min-h-[50vh] flex items-center justify-center text-sm font-medium text-[#636159]">
         Checking current product details...
       </div>
     );
@@ -114,13 +114,13 @@ export default function CheckoutPage() {
   if (whatsappConfirmed) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
-        <div className="mx-auto w-16 h-16 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
-          <CheckCircle2 className="w-9 h-9" />
+        <div className="mx-auto w-14 h-14 rounded-full bg-white border border-[#E4E4DE] text-[#174332] flex items-center justify-center">
+          <CheckCircle2 className="w-7 h-7" strokeWidth={1.5} />
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#174332] mt-5">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1C1B18] mt-5">
           WhatsApp Order Request Sent
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-[#46534A] leading-relaxed">
+        <p className="mt-3 text-sm sm:text-base text-[#636159] leading-relaxed">
           Thank you. TALLOW will confirm product availability and delivery details with you
           directly on WhatsApp. UPI payment instructions, if selected, will be sent by the
           owner there. No payment was collected on this website.
@@ -128,13 +128,13 @@ export default function CheckoutPage() {
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Link
             to="/shop"
-            className="px-6 py-3 rounded-xl bg-[#174332] text-[#FAF6F0] font-bold text-sm hover:bg-[#285A3F]"
+            className="px-6 py-3 rounded-md bg-[#174332] text-[#FAF9F5] font-medium text-sm hover:bg-[#113326]"
           >
             Continue Shopping
           </Link>
           <Link
             to="/"
-            className="px-6 py-3 rounded-xl border border-[#E0D4BE] text-[#174332] font-bold text-sm hover:bg-[#FAF6F0]"
+            className="px-6 py-3 rounded-md border border-[#E4E4DE] bg-white text-[#1C1B18] font-medium text-sm hover:border-[#1C1B18]"
           >
             Go Home
           </Link>
@@ -246,8 +246,8 @@ export default function CheckoutPage() {
           role="status"
           className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"
         >
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 space-y-3">
-            <h2 className="font-bold text-emerald-950">WhatsApp is ready</h2>
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-5 space-y-3">
+            <h2 className="font-semibold text-emerald-950">WhatsApp is ready</h2>
             <p className="text-sm text-emerald-900">
               Review the prefilled order in WhatsApp and tap <strong>Send</strong>. Return here
               afterward to confirm that you sent it.
@@ -260,7 +260,7 @@ export default function CheckoutPage() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 rounded-lg bg-[#174332] text-white text-xs font-bold"
+                className="px-4 py-2 rounded-md bg-[#174332] text-white text-xs font-medium"
               >
                 Reopen WhatsApp message
               </a>
@@ -270,7 +270,7 @@ export default function CheckoutPage() {
                   setWhatsappOpened(false);
                   setWhatsappUrl('');
                 }}
-                className="px-4 py-2 rounded-lg border border-emerald-300 text-emerald-950 text-xs font-bold"
+                className="px-4 py-2 rounded-md border border-emerald-300 text-emerald-950 text-xs font-medium cursor-pointer"
               >
                 Edit order details
               </button>
@@ -280,7 +280,7 @@ export default function CheckoutPage() {
                   clearCart();
                   setWhatsappConfirmed(true);
                 }}
-                className="px-4 py-2 rounded-lg border border-emerald-300 text-emerald-950 text-xs font-bold"
+                className="px-4 py-2 rounded-md border border-emerald-300 text-emerald-950 text-xs font-medium cursor-pointer"
               >
                 I sent the WhatsApp message
               </button>
@@ -296,9 +296,9 @@ export default function CheckoutPage() {
         {/* Left: Shipping + Payment */}
         <div className="lg:col-span-8 space-y-6">
           {unavailableItems.length > 0 && (
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-sm text-rose-900">
+            <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-900">
               One or more cart items are no longer available or have insufficient stock.{' '}
-              <Link to="/cart" className="font-bold underline">
+              <Link to="/cart" className="font-semibold underline">
                 Review your cart
               </Link>
               .
@@ -306,11 +306,11 @@ export default function CheckoutPage() {
           )}
 
           {/* 1. Shipping Address */}
-          <div className="bg-white rounded-2xl border border-[#E7DEC9] p-4 sm:p-6 space-y-5">
+          <div className="bg-white rounded-lg border border-[#E4E4DE] p-5 sm:p-6 space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <MapPin className="w-5 h-5 text-[#C89B3C]" />
-                <h2 className="font-display text-2xl font-bold text-[#17251D]">
+                <MapPin className="w-5 h-5 text-[#174332]" strokeWidth={1.5} />
+                <h2 className="font-display text-2xl font-semibold text-[#1C1B18]">
                   1. Delivery Address
                 </h2>
               </div>
@@ -342,9 +342,9 @@ export default function CheckoutPage() {
                       }));
                     }
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#174332] hover:text-[#A67C24] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#174332] hover:underline cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
                   {useNewAddress ? 'Use Saved Address' : 'Add New Address'}
                 </button>
               )}
@@ -358,10 +358,10 @@ export default function CheckoutPage() {
                   return (
                     <label
                       key={addr.id}
-                      className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                      className={`p-4 rounded-md border cursor-pointer transition-colors ${
                         active
-                          ? 'border-[#174332] bg-[#FAF6F0]'
-                          : 'border-[#E7DEC9] hover:border-[#C89B3C]'
+                          ? 'border-[#174332] bg-[#FAF9F5]'
+                          : 'border-[#E4E4DE] hover:border-[#1C1B18]'
                       }`}
                     >
                       <div className="flex items-start gap-2.5">
@@ -374,19 +374,19 @@ export default function CheckoutPage() {
                         />
                         <div className="text-xs sm:text-sm space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-[#17251D]">{addr.fullName}</span>
+                            <span className="font-semibold text-[#1C1B18]">{addr.fullName}</span>
                             {addr.label && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#174332] text-[#DFBA66] text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded-full border border-[#E4E4DE] bg-white text-[#174332] text-[10px] font-semibold">
                                 {addr.label}
                               </span>
                             )}
                           </div>
                           {formatDeliveryAddressLines(addr).map((line, index) => (
-                            <p key={`${addr.id}-${index}`} className="text-[#46534A]">{line}</p>
+                            <p key={`${addr.id}-${index}`} className="text-[#636159]">{line}</p>
                           ))}
-                          <p className="text-[#174332] font-medium">Phone: {addr.phone}</p>
+                          <p className="text-[#1C1B18] font-medium">Phone: {addr.phone}</p>
                           {validateDeliveryAddress(addr) && (
-                            <p className="pt-1 text-amber-800 font-semibold">
+                            <p className="pt-1 text-amber-800 font-medium">
                               This saved address needs updating before checkout.
                             </p>
                           )}
@@ -409,7 +409,7 @@ export default function CheckoutPage() {
                     setEditingAddressId(selectedSavedAddress.id);
                     setUseNewAddress(true);
                   }}
-                  className="px-4 py-2 rounded-xl border border-[#E0D4BE] text-xs font-bold text-[#174332] disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-md border border-[#E4E4DE] text-xs font-medium text-[#1C1B18] hover:border-[#1C1B18] disabled:opacity-50 cursor-pointer"
                 >
                   Edit Selected Address
                 </button>
@@ -417,7 +417,7 @@ export default function CheckoutPage() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     Full Name *
                   </label>
                   <input
@@ -426,11 +426,11 @@ export default function CheckoutPage() {
                     value={form.fullName}
                     onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                     placeholder="Recipient full name"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     Mobile Number *
                   </label>
                   <input
@@ -440,11 +440,11 @@ export default function CheckoutPage() {
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="Enter your mobile number"
                     autoComplete="tel"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     House / Building Name *
                   </label>
                   <input
@@ -454,11 +454,11 @@ export default function CheckoutPage() {
                     value={form.houseBuilding}
                     onChange={(e) => setForm({ ...form, houseBuilding: e.target.value })}
                     placeholder="Enter house or building name"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     House Number (Optional)
                   </label>
                   <input
@@ -466,11 +466,11 @@ export default function CheckoutPage() {
                     value={form.houseNumber}
                     onChange={(e) => setForm({ ...form, houseNumber: e.target.value })}
                     placeholder="Optional house number"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     Street / Locality *
                   </label>
                   <input
@@ -480,11 +480,11 @@ export default function CheckoutPage() {
                     value={form.streetLocality}
                     onChange={(e) => setForm({ ...form, streetLocality: e.target.value })}
                     placeholder="Enter street or locality"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     Post Office *
                   </label>
                   <input
@@ -493,11 +493,11 @@ export default function CheckoutPage() {
                     value={form.postOffice}
                     onChange={(e) => setForm({ ...form, postOffice: e.target.value })}
                     placeholder="Enter post office"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     District *
                   </label>
                   <input
@@ -506,18 +506,18 @@ export default function CheckoutPage() {
                     value={form.district}
                     onChange={(e) => setForm({ ...form, district: e.target.value })}
                     placeholder="Enter district"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     State *
                   </label>
                   <select
                     required
                     value={form.state}
                     onChange={(e) => setForm({ ...form, state: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   >
                     <option value="">Select State</option>
                     {INDIAN_STATES.map((st) => (
@@ -528,7 +528,7 @@ export default function CheckoutPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     PIN Code *
                   </label>
                   <input
@@ -544,11 +544,11 @@ export default function CheckoutPage() {
                       })
                     }
                     placeholder="Enter 6-digit PIN code"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#174332] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1C1B18] mb-1.5">
                     Landmark (Optional)
                   </label>
                   <input
@@ -556,11 +556,11 @@ export default function CheckoutPage() {
                     value={form.landmark}
                     onChange={(e) => setForm({ ...form, landmark: e.target.value })}
                     placeholder="Near Metro Station"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4BE] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#C89B3C]"
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] text-sm focus:outline-none focus:border-[#174332]"
                   />
                 </div>
                 {user?.uid && (
-                  <label className="sm:col-span-2 flex items-center gap-2 text-xs font-medium text-[#174332]">
+                  <label className="sm:col-span-2 flex items-center gap-2 text-xs font-medium text-[#1C1B18]">
                     <input
                       type="checkbox"
                       checked={form.saveForFuture}
@@ -577,10 +577,10 @@ export default function CheckoutPage() {
           </div>
 
           {/* 2. Payment Method */}
-          <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 space-y-4">
+          <div className="bg-white rounded-lg border border-[#E4E4DE] p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-2.5">
-              <CreditCard className="w-5 h-5 text-[#C89B3C]" />
-              <h2 className="font-display text-2xl font-bold text-[#17251D]">
+              <CreditCard className="w-5 h-5 text-[#174332]" strokeWidth={1.5} />
+              <h2 className="font-display text-2xl font-semibold text-[#1C1B18]">
                 2. Payment Method
               </h2>
             </div>
@@ -591,10 +591,10 @@ export default function CheckoutPage() {
                 return (
                   <label
                     key={pm.id}
-                    className={`flex items-start gap-3 p-4 rounded-xl border-2 transition-all ${
+                    className={`flex items-start gap-3 p-4 rounded-md border transition-colors ${
                       selected
-                        ? 'border-[#174332] bg-[#FAF6F0]'
-                        : 'border-[#E7DEC9] hover:border-[#C89B3C]/60'
+                        ? 'border-[#174332] bg-[#FAF9F5]'
+                        : 'border-[#E4E4DE] hover:border-[#1C1B18]'
                     } cursor-pointer`}
                   >
                     <input
@@ -606,15 +606,15 @@ export default function CheckoutPage() {
                       className="mt-1 accent-[#174332]"
                     />
                     <div className="flex-1">
-                      <span className="font-bold text-sm text-[#17251D]">{pm.label}</span>
-                      <p className="text-xs text-[#46534A] mt-1">{pm.description}</p>
+                      <span className="font-semibold text-sm text-[#1C1B18]">{pm.label}</span>
+                      <p className="text-xs text-[#636159] mt-1">{pm.description}</p>
                     </div>
                   </label>
                 );
               })}
             </div>
 
-            <p className="p-3 rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] text-xs text-[#46534A]">
+            <p className="p-3 rounded-md bg-[#FAF9F5] border border-[#E4E4DE] text-xs text-[#636159]">
               Your order request is sent only through WhatsApp. No payment is collected on this
               website.
             </p>
@@ -623,79 +623,79 @@ export default function CheckoutPage() {
 
         {/* Right: Order Review */}
         <div className="lg:col-span-4">
-          <div className="bg-white rounded-2xl border border-[#E7DEC9] p-6 sticky top-28 space-y-5">
-            <h2 className="font-display text-2xl font-bold text-[#17251D]">
+          <div className="bg-white rounded-lg border border-[#E4E4DE] p-6 sticky top-28 space-y-5">
+            <h2 className="font-display text-2xl font-semibold text-[#1C1B18]">
               Order Review ({checkoutItems.reduce((sum, item) => sum + item.quantity, 0)} jars)
             </h2>
 
-            <div className="space-y-3 max-h-64 overflow-y-auto pr-1 divide-y divide-[#F1E9DC]">
+            <div className="space-y-3 max-h-64 overflow-y-auto pr-1 divide-y divide-[#E4E4DE]">
               {checkoutItems.map((item) => (
                 <div key={item.key} className="pt-3 first:pt-0 flex items-center gap-3">
                   <OptimizedImage
                     src={item.image}
                     alt={item.name}
                     fit="contain"
-                    containerClassName="w-12 h-12 rounded-lg border border-[#E7DEC9] shrink-0"
+                    containerClassName="w-12 h-12 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-[#17251D] truncate">{item.name}</p>
-                    <p className="text-[11px] text-[#46534A]">
+                    <p className="text-xs font-semibold text-[#1C1B18] truncate">{item.name}</p>
+                    <p className="text-[11px] text-[#636159]">
                       {item.weight} × {item.quantity}
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-[#174332]">
+                  <span className="text-xs font-semibold tabular-nums text-[#1C1B18]">
                     {formatCurrency(item.price * item.quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-xl bg-[#FAF6F0] border border-[#E7DEC9] p-4 text-xs space-y-1">
-              <p className="font-bold uppercase tracking-wider text-[#174332]">
+            <div className="rounded-md bg-[#FAF9F5] border border-[#E4E4DE] p-4 text-xs space-y-1">
+              <p className="font-semibold uppercase tracking-wider text-[#174332]">
                 Delivery Address Confirmation
               </p>
               {addressToReview ? (
                 <>
-                  <p className="font-semibold text-[#17251D]">
+                  <p className="font-semibold text-[#1C1B18]">
                     {addressToReview.fullName || 'Recipient name'}
                   </p>
                   {formatDeliveryAddressLines(addressToReview).map((line, index) => (
-                    <p key={`review-address-${index}`} className="text-[#46534A]">{line}</p>
+                    <p key={`review-address-${index}`} className="text-[#636159]">{line}</p>
                   ))}
                   {addressToReview.phone && (
-                    <p className="text-[#174332]">Mobile: {addressToReview.phone}</p>
+                    <p className="text-[#1C1B18]">Mobile: {addressToReview.phone}</p>
                   )}
                 </>
               ) : (
-                <p className="text-[#46534A]">Enter a delivery address to review it here.</p>
+                <p className="text-[#636159]">Enter a delivery address to review it here.</p>
               )}
             </div>
 
-            <div className="border-t border-[#F1E9DC] pt-4 space-y-2.5 text-sm">
-              <div className="flex justify-between text-[#46534A]">
+            <div className="border-t border-[#E4E4DE] pt-4 space-y-2.5 text-sm">
+              <div className="flex justify-between text-[#636159]">
                 <span>Subtotal</span>
-                <span className="font-semibold text-[#17251D]">{formatCurrency(subtotal)}</span>
+                <span className="font-semibold text-[#1C1B18] tabular-nums">{formatCurrency(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-[#46534A]">
+              <div className="flex justify-between text-[#636159]">
                 <span>Shipping</span>
-                <span className="font-semibold text-[#17251D]">
+                <span className="font-semibold text-[#1C1B18] tabular-nums">
                   {shippingCharge === 0 ? (
-                    <span className="text-emerald-700">FREE</span>
+                    <span className="text-[#174332]">FREE</span>
                   ) : (
                     formatCurrency(shippingCharge)
                   )}
                 </span>
               </div>
-              <div className="flex justify-between items-baseline pt-2 border-t border-[#F1E9DC]">
-                <span className="font-bold text-[#17251D]">Total Amount</span>
-                <span className="text-2xl font-bold text-[#174332]">
+              <div className="flex justify-between items-baseline pt-2 border-t border-[#E4E4DE]">
+                <span className="font-semibold text-[#1C1B18]">Total Amount</span>
+                <span className="text-2xl font-semibold tabular-nums text-[#1C1B18]">
                   {formatCurrency(totalAmount)}
                 </span>
               </div>
             </div>
 
             {error && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
+              <div className="p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
                 {error}
               </div>
             )}
@@ -705,9 +705,9 @@ export default function CheckoutPage() {
               disabled={
                 submitting || whatsappOpened || unavailableItems.length > 0
               }
-              className="w-full py-3.5 rounded-xl bg-[#174332] text-[#FAF6F0] font-bold text-sm hover:bg-[#285A3F] disabled:bg-[#D6CCC0] disabled:text-[#6B6259] disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 rounded-md bg-[#174332] text-[#FAF9F5] font-medium text-sm hover:bg-[#113326] active:scale-[0.98] disabled:bg-[#E4E4DE] disabled:text-[#636159] disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} />
               <span>
                 {submitting
                   ? 'Saving address...'
@@ -715,8 +715,8 @@ export default function CheckoutPage() {
               </span>
             </button>
 
-            <p className="text-[11px] text-center text-[#46534A]/75 flex items-center justify-center gap-1.5">
-              <MessageCircle className="w-3.5 h-3.5 text-[#C89B3C]" />
+            <p className="text-[11px] text-center text-[#636159] flex items-center justify-center gap-1.5">
+              <MessageCircle className="w-3.5 h-3.5 text-[#174332]" strokeWidth={1.5} />
               No order record or payment is created on this website.
             </p>
           </div>
