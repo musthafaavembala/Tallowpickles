@@ -89,7 +89,7 @@ export default function HomePage() {
     },
   ];
 
-  const ribbonItems = Array.from({ length: 4 }, () => ['CHICKEN', 'BEEF', 'TUNA FISH']).flat();
+  const ribbonItems = Array.from({ length: 4 }, () => ['CHICKEN', 'BEEF', 'TOONA FISH']).flat();
 
   return (
     <div className="overflow-x-hidden bg-[#FAF9F5]">
