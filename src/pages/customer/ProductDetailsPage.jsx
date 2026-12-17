@@ -18,7 +18,7 @@ import OptimizedImage from '../../components/common/OptimizedImage';
 import ProductShelf from '../../components/common/ProductShelf';
 import WeightCircleSelector from '../../components/common/WeightCircleSelector';
 import EmptyState from '../../components/common/EmptyState';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatProductDisplayName } from '../../utils/formatters';
 import { getPrimaryProductImage } from '../../utils/productImages';
 
 export default function ProductDetailsPage() {
@@ -102,7 +102,9 @@ export default function ProductDetailsPage() {
         <ChevronRight className="w-3.5 h-3.5 opacity-60" strokeWidth={1.5} />
         <Link to="/shop" className="hover:text-[#1C1B18]">Shop</Link>
         <ChevronRight className="w-3.5 h-3.5 opacity-60" strokeWidth={1.5} />
-        <span className="text-[#1C1B18] font-medium">{product.name}</span>
+        <span className="text-[#1C1B18] font-medium">
+          {formatProductDisplayName(product.name)}
+        </span>
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
@@ -111,7 +113,7 @@ export default function ProductDetailsPage() {
           <div className="aspect-square rounded-lg overflow-hidden bg-white border border-[#E4E4DE]">
             <OptimizedImage
               src={productImage}
-              alt={product.name}
+              alt={formatProductDisplayName(product.name)}
               loading="eager"
               fit="contain"
               containerClassName="w-full h-full bg-white"
@@ -124,11 +126,11 @@ export default function ProductDetailsPage() {
         <div className="lg:col-span-6 space-y-6">
           <div>
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#174332]">
-              {product.category}
+              {formatProductDisplayName(product.category)}
             </span>
 
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] text-[#1C1B18] mt-2">
-              {product.name}
+              {formatProductDisplayName(product.name)}
             </h1>
 
             {product.shortDescription && (
@@ -339,7 +341,7 @@ export default function ProductDetailsPage() {
       {related.length > 0 && (
         <section className="mt-16 pt-12 border-t border-[#E4E4DE]">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#1C1B18] mb-6">
-            More From {product.category}
+            More From {formatProductDisplayName(product.category)}
           </h2>
           <ProductShelf products={related} />
         </section>

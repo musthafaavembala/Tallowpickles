@@ -19,6 +19,7 @@ import CartDrawer from './CartDrawer';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
+import { formatProductDisplayName } from '../../utils/formatters';
 
 export default function Header() {
   const navigate = useNavigate();
@@ -158,7 +159,7 @@ export default function Header() {
                         onClick={() => setCatDropdownOpen(false)}
                         className="flex items-center justify-between px-3.5 py-2.5 rounded-md text-sm font-medium text-[#1C1B18] hover:bg-[#FAF9F5] hover:text-[#174332] transition-colors"
                       >
-                        <span>{cat.name}</span>
+                        <span>{formatProductDisplayName(cat.name)}</span>
                         <span className="text-[11px] text-[#636159]">Explore</span>
                       </Link>
                     ))}
@@ -353,7 +354,7 @@ export default function Header() {
                     autoFocus
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search Beef Pickle, Chicken Pickle, Toona Fish Pickle..."
+                    placeholder="Search Beef Pickle, Chicken Pickle, Tuna Fish Pickle..."
                     className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#FAF9F5] border border-[#E4E4DE] rounded-md focus:outline-none focus:border-[#174332]"
                   />
                   <Search className="w-4 h-4 text-[#636159] absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
@@ -426,7 +427,7 @@ export default function Header() {
                       onClick={() => setMobileOpen(false)}
                       className="px-5 py-2 rounded-md text-sm text-[#636159] hover:bg-white hover:text-[#174332]"
                     >
-                      {cat.name}
+                      {formatProductDisplayName(cat.name)}
                     </Link>
                   ))}
                   <div className="border-t border-[#E4E4DE] my-2" />

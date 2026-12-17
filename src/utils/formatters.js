@@ -7,6 +7,14 @@ export function formatCurrency(amount) {
   }).format(num);
 }
 
+export function formatProductDisplayName(text) {
+  return String(text || '').replace(/toona/gi, (match) => {
+    if (match === match.toUpperCase()) return 'TUNA';
+    if (match[0] === 'T') return 'Tuna';
+    return 'tuna';
+  });
+}
+
 export function slugify(text) {
   return String(text || '')
     .toLowerCase()

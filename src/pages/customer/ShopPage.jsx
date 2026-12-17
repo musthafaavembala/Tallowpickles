@@ -5,7 +5,7 @@ import { useStore } from '../../context/StoreContext';
 import ProductShelf from '../../components/common/ProductShelf';
 import PageHeader from '../../components/common/PageHeader';
 import EmptyState from '../../components/common/EmptyState';
-import { getStartingPrice } from '../../utils/formatters';
+import { formatProductDisplayName, getStartingPrice } from '../../utils/formatters';
 
 export default function ShopPage({ forcedCategorySlug = null }) {
   const { slug } = useParams();
@@ -50,7 +50,9 @@ export default function ShopPage({ forcedCategorySlug = null }) {
       list = list.filter(
         (p) =>
           p.name?.toLowerCase().includes(q) ||
+          formatProductDisplayName(p.name).toLowerCase().includes(q) ||
           p.category?.toLowerCase().includes(q) ||
+          formatProductDisplayName(p.category).toLowerCase().includes(q) ||
           p.shortDescription?.toLowerCase().includes(q) ||
           p.description?.toLowerCase().includes(q) ||
           (p.ingredients || []).some((ing) => ing.toLowerCase().includes(q))
@@ -87,15 +89,21 @@ export default function ShopPage({ forcedCategorySlug = null }) {
     <div className="bg-[#FAF9F5]">
       <PageHeader
         eyebrow={currentCategoryObj ? 'Category Collection' : 'TALLOW Pantry'}
-        title={currentCategoryObj ? currentCategoryObj.name : 'Shop All Artisanal Pickles'}
+        title={
+          currentCategoryObj
+            ? formatProductDisplayName(currentCategoryObj.name)
+            : 'Shop All Artisanal Pickles'
+        }
         subtitle={
           currentCategoryObj
             ? currentCategoryObj.description
-            : 'Browse Beef Pickle, Chicken Pickle, and Toona Fish Pickle from the TALLOW collection.'
+            : 'Browse Beef Pickle, Chicken Pickle, and Tuna Fish Pickle from the TALLOW collection.'
         }
         breadcrumbs={[
           { label: 'Shop', to: '/shop' },
-          ...(currentCategoryObj ? [{ label: currentCategoryObj.name }] : []),
+          ...(currentCategoryObj
+            ? [{ label: formatProductDisplayName(currentCategoryObj.name) }]
+            : []),
         ]}
       />
 

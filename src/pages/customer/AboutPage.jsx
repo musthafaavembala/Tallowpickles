@@ -26,7 +26,7 @@ export default function AboutPage() {
             </h2>
             <p className="text-sm sm:text-base text-[#636159] leading-[1.65]">
               TALLOW began with a simple frustration: finding authentic, restaurant-clean Beef,
-              Chicken, and Toona Fish pickles that tasted genuinely homemade—without synthetic
+              Chicken, and Tuna Fish pickles that tasted genuinely homemade—without synthetic
               preservatives, excessive vinegar sharpness, or filler bones.
             </p>
             <p className="text-sm sm:text-base text-[#636159] leading-[1.65]">
@@ -101,7 +101,7 @@ export default function AboutPage() {
             &ldquo;Authentic Taste. Premium Quality.&rdquo;
           </h3>
           <p className="text-sm text-[#636159] max-w-xl mx-auto">
-            Explore Beef, Chicken, and Toona Fish Pickle from the TALLOW collection.
+            Explore Beef, Chicken, and Tuna Fish Pickle from the TALLOW collection.
           </p>
         </div>
       </div>

@@ -27,7 +27,7 @@ export default function HomePage() {
       heading: 'Welcome to TALLOW',
       subheading: 'Homemade Kerala Pickles, Made with Love.',
       description:
-        'Bring home the authentic taste of Kerala with TALLOW. Our Chicken, Beef and Toona Fish Pickles are homemade with traditional Kerala spices and a passion for authentic flavours. Every jar is prepared with care to bring you the warmth, taste and goodness of homemade pickles.',
+        'Bring home the authentic taste of Kerala with TALLOW. Our Chicken, Beef and Tuna Fish Pickles are homemade with traditional Kerala spices and a passion for authentic flavours. Every jar is prepared with care to bring you the warmth, taste and goodness of homemade pickles.',
       tagline: 'Homemade with Care. Packed with Traditional Flavour.',
     },
     ml: {
@@ -89,7 +89,7 @@ export default function HomePage() {
     },
   ];
 
-  const ribbonItems = Array.from({ length: 4 }, () => ['CHICKEN', 'BEEF', 'TOONA FISH']).flat();
+  const ribbonItems = Array.from({ length: 4 }, () => ['CHICKEN', 'BEEF', 'TUNA FISH']).flat();
 
   return (
     <div className="overflow-x-hidden bg-[#FAF9F5]">

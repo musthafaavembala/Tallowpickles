@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Instagram, Mail, Phone, ShieldCheck } from 'lucide-react';
 import TellowLogo from '../brand/TellowLogo';
 import { useStore } from '../../context/StoreContext';
+import { formatProductDisplayName } from '../../utils/formatters';
 
 const INSTAGRAM_URL = 'https://www.instagram.com/tallow_pickles?evlk=MW1neDF3ZmpjOTJ1Zg==';
 
@@ -45,7 +46,7 @@ export default function Footer() {
                     to={`/category/${cat.slug}`}
                     className="hover:text-[#FAF9F5] transition-colors"
                   >
-                    {cat.name}
+                    {formatProductDisplayName(cat.name)}
                   </Link>
                 </li>
               ))}

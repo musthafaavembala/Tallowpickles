@@ -1,7 +1,7 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { CheckCircle2, Package, MapPin, ArrowRight } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatProductDisplayName } from '../../utils/formatters';
 import { formatDeliveryAddressLines } from '../../utils/addresses';
 
 export default function OrderConfirmationPage() {
@@ -64,7 +64,7 @@ export default function OrderConfirmationPage() {
               {order.items?.map((item, idx) => (
                 <div key={idx} className="flex justify-between text-xs sm:text-sm">
                   <span className="text-[#1C1B18]">
-                    {item.name} ({item.weight}) × {item.quantity}
+                    {formatProductDisplayName(item.name)} ({item.weight}) × {item.quantity}
                   </span>
                   <span className="font-semibold text-[#1C1B18] tabular-nums">
                     {formatCurrency(item.price * item.quantity)}

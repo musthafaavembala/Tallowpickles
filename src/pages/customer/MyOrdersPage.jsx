@@ -20,6 +20,7 @@ import {
   formatCurrency,
   formatDate,
   formatDateTime,
+  formatProductDisplayName,
   ORDER_STATUS_COLORS,
 } from '../../utils/formatters';
 import { formatDeliveryAddressLines } from '../../utils/addresses';
@@ -287,13 +288,13 @@ export default function MyOrdersPage() {
                           <div key={idx} className="flex items-center gap-3">
                             <OptimizedImage
                               src={item.image}
-                              alt={item.name}
+                              alt={formatProductDisplayName(item.name)}
                               fit="contain"
                               containerClassName="w-12 h-12 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] shrink-0"
                             />
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-semibold text-[#1C1B18] truncate">
-                                {item.name}
+                                {formatProductDisplayName(item.name)}
                               </p>
                               <p className="text-xs text-[#636159]">
                                 {item.weight} × {item.quantity} · {formatCurrency(item.price)} each

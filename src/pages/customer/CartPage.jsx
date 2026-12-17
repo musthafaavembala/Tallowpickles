@@ -5,7 +5,7 @@ import { useStore } from '../../context/StoreContext';
 import PageHeader from '../../components/common/PageHeader';
 import EmptyState from '../../components/common/EmptyState';
 import OptimizedImage from '../../components/common/OptimizedImage';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatProductDisplayName } from '../../utils/formatters';
 
 export default function CartPage() {
   const { items, subtotal, updateQuantity, removeFromCart, clearCart } = useCart();
@@ -30,7 +30,7 @@ export default function CartPage() {
           <EmptyState
             icon={ShoppingBag}
             title="Your TALLOW cart is empty"
-            description="Discover Beef, Chicken, and Toona Fish Pickle from the TALLOW collection."
+            description="Discover Beef, Chicken, and Tuna Fish Pickle from the TALLOW collection."
             actionLabel="Explore Pickles"
             actionTo="/shop"
           />
@@ -72,7 +72,7 @@ export default function CartPage() {
                   >
                     <OptimizedImage
                       src={item.image}
-                      alt={item.name}
+                      alt={formatProductDisplayName(item.name)}
                       fit="contain"
                       containerClassName="w-full h-full bg-[#FAF9F5]"
                       className="p-1.5"
@@ -81,13 +81,13 @@ export default function CartPage() {
 
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#636159]">
-                      {item.category}
+                      {formatProductDisplayName(item.category)}
                     </p>
                     <Link
                       to={`/product/${item.slug || item.productId}`}
                       className="font-display text-lg font-semibold text-[#1C1B18] hover:text-[#174332] block truncate"
                     >
-                      {item.name}
+                      {formatProductDisplayName(item.name)}
                     </Link>
                     <p className="text-xs text-[#636159] mt-0.5">
                       Pack Size: <strong>{item.weight}</strong> · Unit Price:{' '}

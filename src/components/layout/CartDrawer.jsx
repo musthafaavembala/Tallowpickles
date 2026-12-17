@@ -4,7 +4,7 @@ import { X, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Truck } from 'lucide-r
 import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
 import OptimizedImage from '../common/OptimizedImage';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatProductDisplayName } from '../../utils/formatters';
 
 export default function CartDrawer({ open, onClose }) {
   const { items, subtotal, updateQuantity, removeFromCart } = useCart();
@@ -96,7 +96,7 @@ export default function CartDrawer({ open, onClose }) {
                 Your TALLOW cart is empty
               </p>
               <p className="text-sm text-[#636159] mt-1.5 max-w-xs">
-                Discover Beef, Chicken, and Toona Fish Pickle from the TALLOW collection.
+                Discover Beef, Chicken, and Tuna Fish Pickle from the TALLOW collection.
               </p>
               <Link
                 to="/shop"
@@ -119,7 +119,7 @@ export default function CartDrawer({ open, onClose }) {
                 >
                   <OptimizedImage
                     src={item.image}
-                    alt={item.name}
+                    alt={formatProductDisplayName(item.name)}
                     fit="contain"
                     containerClassName="w-full h-full bg-[#FAF9F5]"
                     className="p-1"
@@ -132,7 +132,7 @@ export default function CartDrawer({ open, onClose }) {
                     onClick={onClose}
                     className="font-display text-sm font-semibold text-[#1C1B18] hover:text-[#174332] block truncate"
                   >
-                    {item.name}
+                    {formatProductDisplayName(item.name)}
                   </Link>
                   <p className="text-xs text-[#636159] mt-0.5">
                     {item.weight} · {formatCurrency(item.price)}

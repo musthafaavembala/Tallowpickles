@@ -15,7 +15,7 @@ import PageHeader from '../../components/common/PageHeader';
 import EmptyState from '../../components/common/EmptyState';
 import OptimizedImage from '../../components/common/OptimizedImage';
 import { PAYMENT_METHODS } from '../../services/paymentService';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatProductDisplayName } from '../../utils/formatters';
 import { buildWhatsAppOrderUrl } from '../../utils/whatsappOrder';
 import {
   formatDeliveryAddressLines,
@@ -633,12 +633,14 @@ export default function CheckoutPage() {
                 <div key={item.key} className="pt-3 first:pt-0 flex items-center gap-3">
                   <OptimizedImage
                     src={item.image}
-                    alt={item.name}
+                    alt={formatProductDisplayName(item.name)}
                     fit="contain"
                     containerClassName="w-12 h-12 rounded-md border border-[#E4E4DE] bg-[#FAF9F5] shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-[#1C1B18] truncate">{item.name}</p>
+                    <p className="text-xs font-semibold text-[#1C1B18] truncate">
+                      {formatProductDisplayName(item.name)}
+                    </p>
                     <p className="text-[11px] text-[#636159]">
                       {item.weight} × {item.quantity}
                     </p>

@@ -20,6 +20,7 @@ import {
   sortReviewsNewestFirst,
 } from '../../utils/customerReviews';
 import { getGoogleSignInErrorMessage } from '../../utils/authErrors';
+import { formatProductDisplayName } from '../../utils/formatters';
 import RatingStars from '../common/RatingStars';
 
 export default function CustomerReviewsSection() {
@@ -247,7 +248,7 @@ export default function CustomerReviewsSection() {
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                           <RatingStars value={review.rating} />
                           <span className="text-xs font-medium text-[#174332]">
-                            {review.productName}
+                            {formatProductDisplayName(review.productName)}
                           </span>
                           {formatReviewDate(review.createdAt) && (
                             <time className="text-xs text-[#636159]">
@@ -381,7 +382,7 @@ export default function CustomerReviewsSection() {
                       <option value="">Select a product</option>
                       {REVIEW_PRODUCTS.map((product) => (
                         <option key={product} value={product}>
-                          {product}
+                          {formatProductDisplayName(product)}
                         </option>
                       ))}
                     </select>

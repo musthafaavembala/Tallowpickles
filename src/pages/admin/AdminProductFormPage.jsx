@@ -185,7 +185,7 @@ export default function AdminProductFormPage() {
 
     const catalogProduct = CATALOG_PRODUCTS.find((product) => product.name === name);
     if (!catalogProduct) {
-      setError('Choose Beef Pickle, Chicken Pickle, or Toona Fish Pickle.');
+      setError('Choose Beef Pickle, Chicken Pickle, or Tuna Fish Pickle.');
       return;
     }
     const enteredWeights = weights.filter(

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, Flame } from 'lucide-react';
 import OptimizedImage from './OptimizedImage';
 import WeightCircleSelector from './WeightCircleSelector';
-import { formatCurrency } from '../../utils/formatters';
+import { formatCurrency, formatProductDisplayName } from '../../utils/formatters';
 import { getPrimaryProductImage } from '../../utils/productImages';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -50,7 +50,7 @@ export default function ProductCard({ product }) {
         <Link to={`/product/${product.slug || product.id}`} className="block w-full h-full">
           <OptimizedImage
             src={getPrimaryProductImage(product)}
-            alt={product.name}
+            alt={formatProductDisplayName(product.name)}
             fit="contain"
             containerClassName="w-full h-full bg-[#FAF9F5]"
             className="p-4 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
@@ -92,7 +92,7 @@ export default function ProductCard({ product }) {
       <div className="p-4 sm:p-5 flex-1 flex flex-col">
         <div className="text-[11px] mb-1">
           <span className="font-medium uppercase tracking-[0.14em] text-[#636159]">
-            {product.category}
+            {formatProductDisplayName(product.category)}
           </span>
         </div>
 
@@ -100,7 +100,7 @@ export default function ProductCard({ product }) {
           to={`/product/${product.slug || product.id}`}
           className="font-display text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[#1C1B18] group-hover:text-[#174332] transition-colors line-clamp-2 sm:line-clamp-1"
         >
-          {product.name}
+          {formatProductDisplayName(product.name)}
         </Link>
 
         {(product.shortDescription || product.description) && (

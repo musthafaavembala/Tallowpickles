@@ -1,5 +1,6 @@
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { formatProductDisplayName } from '../../utils/formatters';
 
 export default function ToastContainer() {
   const { toasts, removeToast } = useCart();
@@ -32,7 +33,7 @@ export default function ToastContainer() {
             ) : (
               <CheckCircle2 className="w-4 h-4 text-[#FAF9F5] shrink-0" strokeWidth={1.5} />
             )}
-            <span className="flex-1">{toast.message}</span>
+            <span className="flex-1">{formatProductDisplayName(toast.message)}</span>
             <button
               type="button"
               onClick={() => removeToast(toast.id)}

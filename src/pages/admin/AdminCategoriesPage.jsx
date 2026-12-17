@@ -70,7 +70,7 @@ export default function AdminCategoriesPage() {
           Manage Categories
         </h1>
         <p className="text-sm text-[#46534A]">
-          Organize the TALLOW Beef, Chicken, and Toona Fish Pickle collections.
+          Organize the TALLOW Beef, Chicken, and Tuna Fish Pickle collections.
         </p>
       </div>
 

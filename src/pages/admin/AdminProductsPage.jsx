@@ -95,7 +95,7 @@ export default function AdminProductsPage() {
           <div className="text-xs sm:text-sm text-amber-950">
             <p className="font-bold">Firestore catalog is empty</p>
             <p className="mt-0.5 text-amber-900">
-              Your storefront is displaying the default Beef, Chicken, and Toona Fish Pickle catalog.
+              Your storefront is displaying the default Beef, Chicken, and Tuna Fish Pickle catalog.
               Sync them to Firestore to edit stock, availability, or publish status from Admin.
             </p>
           </div>
