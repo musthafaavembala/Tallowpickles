@@ -9,7 +9,6 @@ import {
   Truck,
   Minus,
   Plus,
-  Check,
   ChevronRight,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
@@ -17,6 +16,7 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import OptimizedImage from '../../components/common/OptimizedImage';
 import ProductShelf from '../../components/common/ProductShelf';
+import WeightCircleSelector from '../../components/common/WeightCircleSelector';
 import EmptyState from '../../components/common/EmptyState';
 import { formatCurrency } from '../../utils/formatters';
 import { getPrimaryProductImage } from '../../utils/productImages';
@@ -154,51 +154,19 @@ export default function ProductDetailsPage() {
                   : 'border-[#E4E4DE] bg-[#FAF9F5]'
               }`}
             >
-              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#636159] mb-2.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#636159] mb-3">
                 Select Your Weight *
               </p>
               {hasConfiguredWeights ? (
-                <div className="grid grid-cols-2 gap-2.5">
-                  {weights.map((w, idx) => {
-                    const active = idx === selectedWeightIdx;
-                    const out =
-                      w.stock !== undefined && w.stock !== null && Number(w.stock) <= 0;
-                    return (
-                      <button
-                        key={w.weight}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => {
-                          setSelectedWeightIdx(idx);
-                          setQuantity(1);
-                          setSelectionError(false);
-                        }}
-                        className={`p-3 rounded-md border text-left transition-all active:scale-[0.98] cursor-pointer ${
-                          active
-                            ? 'bg-[#174332] text-[#FAF9F5] border-[#174332]'
-                            : 'bg-white text-[#1C1B18] border-[#E4E4DE] hover:border-[#1C1B18]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-sm">{w.weight}</span>
-                          {active && <Check className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                        </div>
-                        <p
-                          className={`text-xs mt-0.5 tabular-nums ${
-                            active ? 'text-[#FAF9F5]/85' : 'text-[#636159]'
-                          }`}
-                        >
-                          {formatCurrency(w.price)}
-                        </p>
-                        {out && (
-                          <p className="text-[10px] text-rose-500 font-medium mt-0.5">
-                            Out of Stock
-                          </p>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                <WeightCircleSelector
+                  weights={weights}
+                  selectedIndex={selectedWeightIdx}
+                  onSelect={(idx) => {
+                    setSelectedWeightIdx(idx);
+                    setQuantity(1);
+                    setSelectionError(false);
+                  }}
+                />
               ) : (
                 <p className="text-sm text-[#636159]">Product options not configured.</p>
               )}

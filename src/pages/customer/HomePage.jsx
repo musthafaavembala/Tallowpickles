@@ -9,19 +9,17 @@ import {
   Plus,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import OptimizedImage from '../../components/common/OptimizedImage';
 import ProductShelf from '../../components/common/ProductShelf';
 import CustomerReviewsSection from '../../components/customer/CustomerReviewsSection';
+import HeroPickleJar3D from '../../components/customer/HeroPickleJar3D';
 import Reveal from '../../components/common/Reveal';
-import beefImage from '../../images/beef.jpeg';
 import { formatCurrency } from '../../utils/formatters';
 
 export default function HomePage() {
-  const { publishedProducts, categories, loadingProducts, settings } = useStore();
+  const { publishedProducts, loadingProducts, settings } = useStore();
   const [introLanguage, setIntroLanguage] = useState('en');
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
-  const activeCategories = categories.filter((c) => c.active !== false);
   const freeThreshold = Number(settings.freeShippingThreshold || 999);
 
   const introduction = {
@@ -91,91 +89,48 @@ export default function HomePage() {
     },
   ];
 
+  const ribbonItems = Array.from({ length: 4 }, () => ['CHICKEN', 'BEEF', 'TUNA FISH']).flat();
+
   return (
     <div className="overflow-x-hidden bg-[#FAF9F5]">
-      {/* 1. SPLIT EDITORIAL HERO */}
-      <section className="bg-[#FAF9F5] py-12 sm:py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <p
-                className="text-xs font-semibold uppercase tracking-[0.18em] text-[#174332] animate-fade-up"
-                style={{ animationDelay: '0ms' }}
-              >
-                Beef · Chicken · Toona Fish Pickle
-              </p>
+      {/* 1. PRODUCT-FIRST HERO WITH FRAUNCES TAGLINE, 3D JAR & TILTED MARQUEE RIBBON */}
+      <section className="relative bg-[#FAF9F5] overflow-hidden pt-7 pb-9 sm:pt-9 sm:pb-11 lg:pt-10 lg:pb-12">
+        <h1 className="sr-only">TALLOW — PURE HOMEMADE · NO ARTIFICIAL</h1>
 
-              <h1
-                className="font-display text-4xl sm:text-5xl lg:text-[56px] font-semibold leading-[1.08] tracking-[-0.025em] text-[#1C1B18] animate-fade-up"
-                style={{ animationDelay: '70ms' }}
-              >
-                Authentic Taste.{' '}
-                <span className="font-serif italic font-semibold text-[#174332]">
-                  Premium Quality.
-                </span>
-              </h1>
+        {/* Stacked Healsugar-style Barlow Condensed Hero Headline */}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+          <p className="font-tagline font-extrabold uppercase text-[clamp(2.4rem,11vw,3.2rem)] md:text-[clamp(3.2rem,5.5vw,4.4rem)] leading-[1.05] tracking-[-0.01em] text-[#0B2A1A] flex flex-col items-center">
+            <span className="whitespace-nowrap">PURE HOMEMADE</span>
+            <span className="inline-block bg-[#65C500] text-[#0B2A1A] px-[12px] py-0 mt-[4px] rounded-none whitespace-nowrap">
+              NO ARTIFICIAL
+            </span>
+          </p>
+        </div>
 
-              <p
-                className="text-base sm:text-lg text-[#636159] leading-[1.65] max-w-xl animate-fade-up"
-                style={{ animationDelay: '140ms' }}
-              >
-                Explore the TALLOW Beef Pickle, Chicken Pickle, and Toona Fish Pickle collection.
-              </p>
+        {/* Centered 3D Rotating Pickle Bottle */}
+        <div className="max-w-lg mx-auto px-4 sm:px-6 mt-3 sm:mt-4 mb-5 sm:mb-7">
+          <HeroPickleJar3D />
+        </div>
 
+        {/* Healsugar-style tilted scrolling ribbon directly below the bottle */}
+        <div
+          aria-hidden="true"
+          className="w-[110%] -ml-[5%] -rotate-2 sm:-rotate-[2.2deg] bg-[#1C1B18] text-[#FAF9F5] py-3 sm:py-3.5 my-2 select-none overflow-hidden"
+        >
+          <div className="animate-marquee">
+            {[0, 1].map((copyIdx) => (
               <div
-                className="flex flex-wrap items-center gap-3 pt-1 animate-fade-up"
-                style={{ animationDelay: '210ms' }}
+                key={copyIdx}
+                className="flex shrink-0 items-center whitespace-nowrap font-sans text-xs sm:text-sm font-semibold uppercase tracking-[0.22em]"
               >
-                <Link
-                  to="/shop"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#174332] text-[#FAF9F5] font-medium text-sm hover:bg-[#113326] active:scale-[0.98] transition-all"
-                >
-                  <span>Shop Collection</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-                </Link>
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-md border border-[#E4E4DE] bg-white text-[#1C1B18] font-medium text-sm hover:border-[#1C1B18] active:scale-[0.98] transition-all"
-                >
-                  Our Craft Story
-                </Link>
+                {ribbonItems.map((label, idx) => (
+                  <span key={`${copyIdx}-${idx}`} className="inline-flex items-center">
+                    <span className="px-3.5 sm:px-5">{label}</span>
+                    <span className="opacity-70">·</span>
+                  </span>
+                ))}
               </div>
-
-              <div
-                className="flex items-center gap-8 pt-6 border-t border-[#E4E4DE] max-w-sm animate-fade-up"
-                style={{ animationDelay: '260ms' }}
-              >
-                <div>
-                  <p className="font-display text-2xl font-semibold text-[#1C1B18]">3</p>
-                  <p className="text-xs text-[#636159]">Pickle Products</p>
-                </div>
-                <div className="h-8 w-px bg-[#E4E4DE]" aria-hidden="true" />
-                <div>
-                  <p className="font-display text-2xl font-semibold text-[#1C1B18]">3</p>
-                  <p className="text-xs text-[#636159]">Product Categories</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 animate-fade-up" style={{ animationDelay: '120ms' }}>
-              <div className="relative rounded-lg overflow-hidden border border-[#E4E4DE] bg-white aspect-[4/3] lg:aspect-[5/4]">
-                <OptimizedImage
-                  src={beefImage}
-                  alt="TALLOW Beef Pickle"
-                  loading="eager"
-                  containerClassName="w-full h-full"
-                />
-              </div>
-              <div className="mt-3 flex items-center justify-between text-xs text-[#636159]">
-                <span>Signature Trio — Beef · Chicken · Toona Fish</span>
-                <Link
-                  to="/shop"
-                  className="font-medium text-[#174332] hover:underline"
-                >
-                  Explore Jars →
-                </Link>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -207,11 +162,8 @@ export default function HomePage() {
         <Reveal>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#174332]">
-                Small-Batch Pantry
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#1C1B18] mt-1.5">
-                Signature Pickles
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#1C1B18]">
+                OUR PRODUCTS
               </h2>
             </div>
             <Link
@@ -227,80 +179,11 @@ export default function HomePage() {
         <ProductShelf products={publishedProducts} loading={loadingProducts} />
       </section>
 
-      {/* 4. CURATED CATEGORIES */}
-      <section className="py-[52px] md:py-[96px] bg-white border-y border-[#E4E4DE]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#174332]">
-                  Curated Categories
-                </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#1C1B18] mt-1.5">
-                  Explore Our Three Craft Signatures
-                </h2>
-              </div>
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#174332] hover:underline"
-              >
-                <span>Browse Full Catalog</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-              </Link>
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {activeCategories.map((cat, idx) => {
-              const productCount = publishedProducts.filter(
-                (product) => product.category === cat.name
-              ).length;
-              return (
-                <Reveal key={cat.id} delayMs={idx * 70}>
-                  <Link
-                    to={`/category/${cat.slug}`}
-                    className="group rounded-lg overflow-hidden bg-[#FAF9F5] border border-[#E4E4DE] hover:border-[#C9C7BE] transition-colors flex flex-col h-full"
-                  >
-                    <div className="aspect-[4/3] overflow-hidden bg-[#EFECE6] border-b border-[#E4E4DE]">
-                      <OptimizedImage
-                        src={cat.image}
-                        alt={cat.name}
-                        containerClassName="w-full h-full"
-                        className="group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-                      />
-                    </div>
-                    <div className="p-5 sm:p-6 flex-1 flex flex-col">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-xl font-semibold text-[#1C1B18] group-hover:text-[#174332] transition-colors">
-                          {cat.name}
-                        </h3>
-                        <span className="text-xs font-medium text-[#636159]">
-                          {productCount} {productCount === 1 ? 'Product' : 'Products'}
-                        </span>
-                      </div>
-                      {cat.description && (
-                        <p className="text-sm text-[#636159] mt-2 leading-relaxed flex-1">
-                          {cat.description}
-                        </p>
-                      )}
-                      <span className="inline-flex items-center gap-1.5 mt-4 text-xs font-semibold text-[#174332]">
-                        Shop {cat.name}{' '}
-                        <ArrowRight
-                          className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"
-                          strokeWidth={1.5}
-                        />
-                      </span>
-                    </div>
-                  </Link>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. BRAND STORY & NUMBERED PILLARS */}
-      <section lang={introLanguage} className="py-[52px] md:py-[104px] bg-[#FAF9F5]">
+      {/* 4. BRAND STORY & NUMBERED PILLARS */}
+      <section
+        lang={introLanguage}
+        className="py-[52px] md:py-[104px] bg-[#FAF9F5] border-t border-[#E4E4DE]"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             {/* Left: Bilingual Welcome Story */}

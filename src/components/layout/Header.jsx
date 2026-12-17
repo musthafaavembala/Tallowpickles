@@ -19,13 +19,12 @@ import CartDrawer from './CartDrawer';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
-import { formatCurrency } from '../../utils/formatters';
 
 export default function Header() {
   const navigate = useNavigate();
   const { cartCount, addToast } = useCart();
   const { user, profile, wishlist, isAdmin, logout, authLoading } = useAuth();
-  const { categories, settings } = useStore();
+  const { categories } = useStore();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
@@ -94,7 +93,6 @@ export default function Header() {
   };
 
   const activeCategories = categories.filter((c) => c.active !== false);
-  const freeThreshold = Number(settings.freeShippingThreshold || 999);
 
   const navLinkClass = ({ isActive }) =>
     `text-sm font-medium transition-colors relative py-1 ${
@@ -106,13 +104,6 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-40">
-        {/* Slim Dark Announcement Bar */}
-        <div className="bg-[#1C1B18] text-[#FAF9F5] py-2 px-4 text-center text-[11px] sm:text-xs tracking-[0.04em]">
-          <span>
-            Complimentary Pan-India shipping above {formatCurrency(freeThreshold)} · Beef · Chicken · Toona Fish Pickle
-          </span>
-        </div>
-
         {/* Sticky Minimal Navbar */}
         <div
           className={`bg-[#FAF9F5]/95 backdrop-blur-sm transition-[border-color] duration-200 border-b ${

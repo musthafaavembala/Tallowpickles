@@ -10,9 +10,9 @@ function ProductCardSkeleton() {
         <div className="h-3 w-20 rounded bg-[#EFECE6] skeleton-shimmer" />
         <div className="h-5 w-3/4 rounded bg-[#EFECE6] skeleton-shimmer" />
         <div className="h-3.5 w-full rounded bg-[#EFECE6] skeleton-shimmer" />
-        <div className="grid grid-cols-2 gap-2 pt-2">
-          <div className="h-12 rounded-md bg-[#EFECE6] skeleton-shimmer" />
-          <div className="h-12 rounded-md bg-[#EFECE6] skeleton-shimmer" />
+        <div className="flex items-center gap-3 pt-2">
+          <div className="w-[52px] h-[52px] rounded-full bg-[#EFECE6] skeleton-shimmer" />
+          <div className="w-[52px] h-[52px] rounded-full bg-[#EFECE6] skeleton-shimmer" />
         </div>
         <div className="pt-3 border-t border-[#E4E4DE] flex items-center justify-between gap-3">
           <div className="h-5 w-20 rounded bg-[#EFECE6] skeleton-shimmer" />
@@ -104,7 +104,7 @@ export default function ProductShelf({ products = [], loading = false }) {
         <div
           ref={trackRef}
           onScroll={handleScroll}
-          className="-mx-4 flex overflow-x-auto snap-x snap-mandatory gap-3.5 px-4 pr-[18vw] overscroll-x-contain no-scrollbar scroll-pl-4"
+          className="-mx-4 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pl-4 pr-[18vw] overscroll-x-contain no-scrollbar scroll-pl-4"
         >
           {products.map((product, idx) => {
             const isActive = idx === activeIndex;

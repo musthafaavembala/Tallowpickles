@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, Flame } from 'lucide-react';
 import OptimizedImage from './OptimizedImage';
+import WeightCircleSelector from './WeightCircleSelector';
 import { formatCurrency } from '../../utils/formatters';
 import { getPrimaryProductImage } from '../../utils/productImages';
 import { useCart } from '../../context/CartContext';
@@ -125,37 +126,17 @@ export default function ProductCard({ product }) {
                 : 'border-[#E4E4DE] bg-[#FAF9F5]'
             }`}
           >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#636159] mb-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#636159] mb-2.5">
               Select Your Weight *
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              {weights.map((w, idx) => {
-                const active = idx === selectedIdx;
-                const out =
-                  w.stock !== undefined && w.stock !== null && Number(w.stock) <= 0;
-                return (
-                  <button
-                    key={w.weight}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setSelectedIdx(idx);
-                      setSelectionError(false);
-                    }}
-                    className={`min-h-[44px] px-2.5 py-2 rounded-md text-xs font-medium border transition-all active:scale-[0.98] cursor-pointer ${
-                      active
-                        ? 'bg-[#174332] text-[#FAF9F5] border-[#174332]'
-                        : 'bg-white text-[#1C1B18] border-[#E4E4DE] hover:border-[#1C1B18]'
-                    } ${out ? 'opacity-60' : ''}`}
-                  >
-                    <span className="block font-semibold">{w.weight}</span>
-                    <span className={`block mt-0.5 ${active ? 'text-[#FAF9F5]/85' : 'text-[#636159]'}`}>
-                      {formatCurrency(w.price)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <WeightCircleSelector
+              weights={weights}
+              selectedIndex={selectedIdx}
+              onSelect={(idx) => {
+                setSelectedIdx(idx);
+                setSelectionError(false);
+              }}
+            />
             {selectionError && (
               <p role="alert" className="mt-2 text-xs font-medium text-rose-800">
                 Please select your preferred weight to continue.
